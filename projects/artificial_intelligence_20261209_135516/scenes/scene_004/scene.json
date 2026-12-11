@@ -1,0 +1,22 @@
+{
+  "project": {
+    "title": "The Synthetic Horizon: The Evolution of Artificial Intelligence",
+    "topic": "Artificial Intelligence",
+    "total_scenes": 10
+  },
+  "scene_number": 4,
+  "scene_reference": "SC04_SYNTHETIC_CREATIVITY",
+  "scene_goal": "Highlight the rise of generative creative capabilities in modern AI models.",
+  "duration_seconds": 12,
+  "narration": "Then came imagination—the power to weave new worlds, art, and poetry from mathematical equations.",
+  "video_prompt": "Cinematic shot of a surreal landscape morphing from monochrome wireframes into a vibrant, hyper-realistic digital forest. Bright glowing azure light trails from the floating neural core streak through the trees, painting bioluminescent fauna into existence. Rich colors, 8k resolution.",
+  "camera_movement": "Low-angle crane shot lifting smoothly up into the forest canopy",
+  "lighting": "Golden hour sunlight merging with iridescent blue ambient bioluminescence",
+  "music_style": "Harmonic piano solo layered with ethereal ambient synthesizer pads",
+  "transition": "Morph cut",
+  "voice_emotion": "Wondrous and poetic",
+  "character_reference": "A signature glowing translucent azure sphere containing intricate webbed neural filaments, accompanied by Dr. Elena Vance, a thoughtful female researcher with tied-back dark hair in a charcoal coat.",
+  "video_style": "cinematic documentary",
+  "aspect_ratio": "16:9",
+  "negative_prompt": "text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image."
+}

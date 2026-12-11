@@ -1,0 +1,22 @@
+{
+  "project": {
+    "title": "The Synthetic Horizon: The Evolution of Artificial Intelligence",
+    "topic": "Artificial Intelligence",
+    "total_scenes": 10
+  },
+  "scene_number": 5,
+  "scene_reference": "SC05_HUMAN_ROBOT_COLLAB",
+  "scene_goal": "Showcase physical robotics working safely and harmoniously with humans.",
+  "duration_seconds": 12,
+  "narration": "Moving from pure thought into physical form, artificial minds learned to touch, build, and assist alongside us.",
+  "video_prompt": "Close-up cinematic shot of an advanced metallic robotic hand gently placing a delicate green plant sprout into human hands held by Dr. Elena Vance. In the background, the glowing azure neural sphere softly glows inside a glass workstation. Photorealistic skin texture, polished chrome reflections.",
+  "camera_movement": "Extreme close-up slow tilt from robotic joint to human hands",
+  "lighting": "Soft warm sunlight filtering through high greenhouse windows",
+  "music_style": "Warm acoustic guitar blended with subtle ambient electronics",
+  "transition": "Smooth whip pan",
+  "voice_emotion": "Gentle and reassuring",
+  "character_reference": "A signature glowing translucent azure sphere containing intricate webbed neural filaments, accompanied by Dr. Elena Vance, a thoughtful female researcher with tied-back dark hair in a charcoal coat.",
+  "video_style": "cinematic documentary",
+  "aspect_ratio": "16:9",
+  "negative_prompt": "text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image."
+}

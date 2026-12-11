@@ -1,0 +1,32 @@
+Scene Reference:
+SCENE_08_ETHICS
+
+Scene Goal:
+Address the critical responsibilities, ethics, and human governance of AI.
+
+Video Prompt:
+Dr. Elena Vance stands alone near a high glass balcony overlooking the quiet nighttime city skyline. The glowing blue neural core rests safely in a portable glass case beside her. Reflective look on her face as soft wind blows her hair. Dark moody tones, dramatic documentary framing, shallow depth of field.
+
+Camera Movement:
+Static medium shot with subtle handheld camera sway.
+
+Lighting:
+Moody low-key ambient city night lights with soft side illumination.
+
+Music Style:
+Somber cello soloist over subtle atmospheric piano chords.
+
+Voice Emotion:
+Solemn, cautious, thoughtful
+
+Character Reference:
+Dr. Elena Vance, 38-year-old female scientist, short dark hair with a silver streak, charcoal turtleneck under a minimalist gray lab coat, accompanied by a glowing blue glass neural core.
+
+Video Style:
+cinematic documentary
+
+Aspect Ratio:
+16:9
+
+Negative Prompt:
+text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image.

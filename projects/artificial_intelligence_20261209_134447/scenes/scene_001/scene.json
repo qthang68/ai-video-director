@@ -1,0 +1,22 @@
+{
+  "project": {
+    "title": "Echoes of Intelligence: The AI Revolution",
+    "topic": "Artificial Intelligence",
+    "total_scenes": 10
+  },
+  "scene_number": 1,
+  "scene_reference": "SCENE_01_SPARK",
+  "scene_goal": "Introduce the philosophical concept of artificial thought awakening within modern technology.",
+  "duration_seconds": 12,
+  "narration": "For centuries, humanity sought to understand the nature of mind. Today, we are no longer just asking what intelligence is—we are building it.",
+  "video_prompt": "A dimly lit futuristic laboratory. Dr. Elena Vance, a 38-year-old female scientist with short dark hair featuring a distinct silver streak, wearing a dark gray turtleneck under a minimalist coat, gazes thoughtfully at a glowing blue glass neural core floating above a glass desk. Microscopic light filaments pulse inside the glass core like synaptic firings. Cinematic documentary tone, photorealistic 8k, subtle dust motes floating in light beams, moody dark atmospheric background.",
+  "camera_movement": "Slow forward push-in toward the protagonist's eyes reflecting the light.",
+  "lighting": "Low-key key light from the glowing blue neural core, soft fill lighting on the subject's face.",
+  "music_style": "Ambient atmospheric synth drone with subtle rhythmic heartbeat pulses.",
+  "transition": "Slow fade to black",
+  "voice_emotion": "Contemplative, authoritative, deep",
+  "character_reference": "Dr. Elena Vance, 38-year-old female scientist, short dark hair with a silver streak, charcoal turtleneck under a minimalist gray lab coat, accompanied by a glowing blue glass neural core.",
+  "video_style": "cinematic documentary",
+  "aspect_ratio": "16:9",
+  "negative_prompt": "text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image."
+}

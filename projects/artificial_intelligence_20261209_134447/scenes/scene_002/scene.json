@@ -1,0 +1,22 @@
+{
+  "project": {
+    "title": "Echoes of Intelligence: The AI Revolution",
+    "topic": "Artificial Intelligence",
+    "total_scenes": 10
+  },
+  "scene_number": 2,
+  "scene_reference": "SCENE_02_ARCHITECT",
+  "scene_goal": "Demonstrate the sheer scale of human data transformed into machine understanding.",
+  "duration_seconds": 12,
+  "narration": "At its foundation, artificial intelligence is built upon oceans of human knowledge—patterns of text, image, and motion woven together.",
+  "video_prompt": "Inside a sleek high-tech server vault with warm ambient floor lighting. Dr. Elena Vance inspects suspended semi-transparent glass screens displaying luminous blue streaming data ribbons. The ribbons form intricate mathematical topographies in mid-air around her. photorealistic documentary look, sharp focus, rich depth of field, subtle warm and cool color contrast.",
+  "camera_movement": "Smooth tracking shot moving sideways alongside the character.",
+  "lighting": "Cinematic volumetric lighting filtering through transparent server racks.",
+  "music_style": "Minimalist piano melody blending into pulsing digital textures.",
+  "transition": "Dissolve",
+  "voice_emotion": "Informative, inspiring",
+  "character_reference": "Dr. Elena Vance, 38-year-old female scientist, short dark hair with a silver streak, charcoal turtleneck under a minimalist gray lab coat, accompanied by a glowing blue glass neural core.",
+  "video_style": "cinematic documentary",
+  "aspect_ratio": "16:9",
+  "negative_prompt": "text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image."
+}

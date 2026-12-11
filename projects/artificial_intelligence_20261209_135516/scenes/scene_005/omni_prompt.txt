@@ -1,0 +1,53 @@
+Cinematic documentary style.
+
+Scene Reference:
+SC05_HUMAN_ROBOT_COLLAB
+
+Scene Goal:
+Showcase physical robotics working safely and harmoniously with humans.
+
+Main Visual:
+
+Close-up cinematic shot of an advanced metallic robotic hand gently placing a delicate green plant sprout into human hands held by Dr. Elena Vance. In the background, the glowing azure neural sphere softly glows inside a glass workstation. Photorealistic skin texture, polished chrome reflections.
+
+Character Consistency:
+
+A signature glowing translucent azure sphere containing intricate webbed neural filaments, accompanied by Dr. Elena Vance, a thoughtful female researcher with tied-back dark hair in a charcoal coat.
+
+Camera:
+
+Extreme close-up slow tilt from robotic joint to human hands
+
+Lighting:
+
+Soft warm sunlight filtering through high greenhouse windows
+
+Mood:
+
+Gentle and reassuring
+
+Audio Mood:
+
+Warm acoustic guitar blended with subtle ambient electronics
+
+Video Style:
+
+cinematic documentary
+
+Aspect Ratio:
+
+16:9
+
+Requirements:
+
+- Photorealistic
+- Visually coherent
+- Strong cinematic composition
+- Consistent character appearance
+- Consistent environment details
+- Realistic motion
+- High production value
+
+Negative Prompt:
+
+text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image.

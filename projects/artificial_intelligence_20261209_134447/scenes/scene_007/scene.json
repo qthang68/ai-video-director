@@ -1,0 +1,22 @@
+{
+  "project": {
+    "title": "Echoes of Intelligence: The AI Revolution",
+    "topic": "Artificial Intelligence",
+    "total_scenes": 10
+  },
+  "scene_number": 7,
+  "scene_reference": "SCENE_07_GLOBAL_GRID",
+  "scene_goal": "Demonstrate AI managing global infrastructure, energy networks, and smart cities.",
+  "duration_seconds": 12,
+  "narration": "Across global networks, AI orchestrates energy grids, optimizes transportation, and monitors environmental shifts in real-time.",
+  "video_prompt": "Aerial twilight view over a sprawling modern metropolis. Subtle, elegant light trails of blue data streams weave through city streets, smart buildings, and transit arteries. Atmospheric haze, beautiful golden hour twilight sky, highly detailed urban architecture, cinematic drone style shot.",
+  "camera_movement": "Slow forward aerial drone flyover across the urban landscape.",
+  "lighting": "Golden hour twilight sunlight mixed with glowing city lights and cyan data streams.",
+  "music_style": "Sweeping cinematic crescendo with expanding synth arpeggios.",
+  "transition": "Fade to dark",
+  "voice_emotion": "Grand, resonant",
+  "character_reference": "Dr. Elena Vance, 38-year-old female scientist, short dark hair with a silver streak, charcoal turtleneck under a minimalist gray lab coat, accompanied by a glowing blue glass neural core.",
+  "video_style": "cinematic documentary",
+  "aspect_ratio": "16:9",
+  "negative_prompt": "text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image."
+}

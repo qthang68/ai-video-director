@@ -1,0 +1,32 @@
+Scene Reference:
+SCENE_03_NEURAL_CORE
+
+Scene Goal:
+Explain neural networks and deep learning mechanisms visually.
+
+Video Prompt:
+Macro shot of the glowing blue glass neural core floating in mid-air. Millions of intricate blue and cyan optical fibers ignite in rapid sequential patterns within the glass structure, symbolizing machine learning in action. Highly detailed textures, 8k resolution, IMAX documentary aesthetic, smooth motion blur.
+
+Camera Movement:
+Slow 360-degree orbital arc shot around the glowing core.
+
+Lighting:
+Self-illuminating bright cyan and deep ocean blue internal core glow.
+
+Music Style:
+Rising rhythmic electronic pulse with warm cello undertones.
+
+Voice Emotion:
+Fascinated, precise
+
+Character Reference:
+Dr. Elena Vance, 38-year-old female scientist, short dark hair with a silver streak, charcoal turtleneck under a minimalist gray lab coat, accompanied by a glowing blue glass neural core.
+
+Video Style:
+cinematic documentary
+
+Aspect Ratio:
+16:9
+
+Negative Prompt:
+text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image.

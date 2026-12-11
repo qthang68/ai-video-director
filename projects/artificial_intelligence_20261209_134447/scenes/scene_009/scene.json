@@ -1,0 +1,22 @@
+{
+  "project": {
+    "title": "Echoes of Intelligence: The AI Revolution",
+    "topic": "Artificial Intelligence",
+    "total_scenes": 10
+  },
+  "scene_number": 9,
+  "scene_reference": "SCENE_09_SYMBIOSIS",
+  "scene_goal": "Highlight the harmonious partnership between human intuition and machine intelligence.",
+  "duration_seconds": 12,
+  "narration": "The true promise of artificial intelligence is not replacement, but augmentation—expanding the horizons of what humanity can achieve.",
+  "video_prompt": "In a modern collaborative research hall, diverse scientists work together alongside interactive holographic interfaces. Dr. Elena Vance smiles warmly as she shares insights with a colleague while point-cloud data structures reorganize fluidly above their workstation. Warm, realistic, hopeful documentary cinematic framing.",
+  "camera_movement": "Smooth lateral arc tracking shot moving around the workstation.",
+  "lighting": "Warm soft interior key light combined with subtle blue accent glow.",
+  "music_style": "Inspiring orchestral build up with warm strings and crisp rhythm.",
+  "transition": "Dissolve",
+  "voice_emotion": "Empowering, optimistic",
+  "character_reference": "Dr. Elena Vance, 38-year-old female scientist, short dark hair with a silver streak, charcoal turtleneck under a minimalist gray lab coat, accompanied by a glowing blue glass neural core.",
+  "video_style": "cinematic documentary",
+  "aspect_ratio": "16:9",
+  "negative_prompt": "text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image."
+}

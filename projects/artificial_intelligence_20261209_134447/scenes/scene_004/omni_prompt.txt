@@ -1,0 +1,53 @@
+Cinematic documentary style.
+
+Scene Reference:
+SCENE_04_MEDICINE
+
+Scene Goal:
+Showcase real-world AI applications in medical research and disease discovery.
+
+Main Visual:
+
+A modern brightly lit medical lab. Dr. Elena Vance collaborates with a medical doctor as holographic DNA helices and glowing protein folding models hover above a central glass terminal. Sunlight streams through floor-to-ceiling windows. High realism documentary shot, soft natural skin tones, clear spatial depth.
+
+Character Consistency:
+
+Dr. Elena Vance, 38-year-old female scientist, short dark hair with a silver streak, charcoal turtleneck under a minimalist gray lab coat, accompanied by a glowing blue glass neural core.
+
+Camera:
+
+Gentle crane down moving closer to the holographic protein model.
+
+Lighting:
+
+Bright natural daylight blended with clean white laboratory backlighting.
+
+Mood:
+
+Hopeful, confident
+
+Audio Mood:
+
+Uplifting orchestral strings with soft electronic synth layer.
+
+Video Style:
+
+cinematic documentary
+
+Aspect Ratio:
+
+16:9
+
+Requirements:
+
+- Photorealistic
+- Visually coherent
+- Strong cinematic composition
+- Consistent character appearance
+- Consistent environment details
+- Realistic motion
+- High production value
+
+Negative Prompt:
+
+text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image.

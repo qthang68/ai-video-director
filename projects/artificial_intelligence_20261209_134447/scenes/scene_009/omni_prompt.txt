@@ -1,0 +1,53 @@
+Cinematic documentary style.
+
+Scene Reference:
+SCENE_09_SYMBIOSIS
+
+Scene Goal:
+Highlight the harmonious partnership between human intuition and machine intelligence.
+
+Main Visual:
+
+In a modern collaborative research hall, diverse scientists work together alongside interactive holographic interfaces. Dr. Elena Vance smiles warmly as she shares insights with a colleague while point-cloud data structures reorganize fluidly above their workstation. Warm, realistic, hopeful documentary cinematic framing.
+
+Character Consistency:
+
+Dr. Elena Vance, 38-year-old female scientist, short dark hair with a silver streak, charcoal turtleneck under a minimalist gray lab coat, accompanied by a glowing blue glass neural core.
+
+Camera:
+
+Smooth lateral arc tracking shot moving around the workstation.
+
+Lighting:
+
+Warm soft interior key light combined with subtle blue accent glow.
+
+Mood:
+
+Empowering, optimistic
+
+Audio Mood:
+
+Inspiring orchestral build up with warm strings and crisp rhythm.
+
+Video Style:
+
+cinematic documentary
+
+Aspect Ratio:
+
+16:9
+
+Requirements:
+
+- Photorealistic
+- Visually coherent
+- Strong cinematic composition
+- Consistent character appearance
+- Consistent environment details
+- Realistic motion
+- High production value
+
+Negative Prompt:
+
+text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image.
