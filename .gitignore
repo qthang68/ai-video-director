@@ -1,13 +1,16 @@
+# secrets
 .env
 *.env
 
+# python
 .venv/
 __pycache__/
+*.pyc
 
+# outputs
+output/
 *.mp4
 *.mp3
 
-output/
-
-qc_report_*.json
-render_report_*.json
+# docs
+docs/
