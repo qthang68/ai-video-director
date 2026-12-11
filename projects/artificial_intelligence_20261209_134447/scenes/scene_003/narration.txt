@@ -1,1 +1,0 @@
-Deep learning architectures mimic the neural pathways of the biological brain, allowing algorithms to learn, adapt, and self-correct.
