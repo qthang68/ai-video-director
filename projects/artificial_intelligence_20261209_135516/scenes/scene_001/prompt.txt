@@ -1,0 +1,32 @@
+Scene Reference:
+SC01_GENESIS
+
+Scene Goal:
+Introduce the concept of AI as a quiet spark of synthetic cognition emerging from darkness.
+
+Video Prompt:
+Cinematic medium close-up of a glowing translucent azure sphere with delicate webbed neural filaments suspended in a pitch-black void. Microscopic golden light particles orbit the core smoothly. Photorealistic 8k render, atmospheric depth, soft volumetric haze, hyper-detailed glass textures, cinematic lens flare.
+
+Camera Movement:
+Slow forward push-in with gentle axial rotation
+
+Lighting:
+Moody low-key lighting with cool blue luminescence and warm amber accents
+
+Music Style:
+Ambient minimalist synth drone with slow cello swells
+
+Voice Emotion:
+Awe-inspired and contemplative
+
+Character Reference:
+A signature glowing translucent azure sphere containing intricate webbed neural filaments, accompanied by Dr. Elena Vance, a thoughtful female researcher with tied-back dark hair in a charcoal coat.
+
+Video Style:
+cinematic documentary
+
+Aspect Ratio:
+16:9
+
+Negative Prompt:
+text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image.

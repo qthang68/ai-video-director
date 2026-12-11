@@ -1,0 +1,22 @@
+{
+  "project": {
+    "title": "The Synthetic Horizon: The Evolution of Artificial Intelligence",
+    "topic": "Artificial Intelligence",
+    "total_scenes": 10
+  },
+  "scene_number": 1,
+  "scene_reference": "SC01_GENESIS",
+  "scene_goal": "Introduce the concept of AI as a quiet spark of synthetic cognition emerging from darkness.",
+  "duration_seconds": 12,
+  "narration": "It began not with sound, but with light—a single spark of logic igniting an ocean of infinite possibilities.",
+  "video_prompt": "Cinematic medium close-up of a glowing translucent azure sphere with delicate webbed neural filaments suspended in a pitch-black void. Microscopic golden light particles orbit the core smoothly. Photorealistic 8k render, atmospheric depth, soft volumetric haze, hyper-detailed glass textures, cinematic lens flare.",
+  "camera_movement": "Slow forward push-in with gentle axial rotation",
+  "lighting": "Moody low-key lighting with cool blue luminescence and warm amber accents",
+  "music_style": "Ambient minimalist synth drone with slow cello swells",
+  "transition": "Fade from black",
+  "voice_emotion": "Awe-inspired and contemplative",
+  "character_reference": "A signature glowing translucent azure sphere containing intricate webbed neural filaments, accompanied by Dr. Elena Vance, a thoughtful female researcher with tied-back dark hair in a charcoal coat.",
+  "video_style": "cinematic documentary",
+  "aspect_ratio": "16:9",
+  "negative_prompt": "text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image."
+}

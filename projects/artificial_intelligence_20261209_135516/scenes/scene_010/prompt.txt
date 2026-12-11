@@ -1,0 +1,32 @@
+Scene Reference:
+SC10_THE_FUTURE_TOGETHER
+
+Scene Goal:
+Conclude with an optimistic vision of human and machine collaboration.
+
+Video Prompt:
+Cinematic wide shot of human researchers and futuristic robotic companions walking together along a sunlit pathway toward a gleaming green skyline. The floating azure neural sphere ascends into the bright morning sky, radiating golden light over the city. Masterpiece quality, 8k resolution, breathtaking conclusion.
+
+Camera Movement:
+Slow forward push tilting upward toward the rising sun
+
+Lighting:
+Radiant golden morning sunlight with brilliant volumetric light beams
+
+Music Style:
+Full orchestral crescendo blending soaring violin themes with rich modern synths
+
+Voice Emotion:
+Triumphant, hopeful, and visionary
+
+Character Reference:
+A signature glowing translucent azure sphere containing intricate webbed neural filaments, accompanied by Dr. Elena Vance, a thoughtful female researcher with tied-back dark hair in a charcoal coat.
+
+Video Style:
+cinematic documentary
+
+Aspect Ratio:
+16:9
+
+Negative Prompt:
+text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image.

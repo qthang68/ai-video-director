@@ -1,0 +1,22 @@
+{
+  "project": {
+    "title": "The Synthetic Horizon: The Evolution of Artificial Intelligence",
+    "topic": "Artificial Intelligence",
+    "total_scenes": 10
+  },
+  "scene_number": 9,
+  "scene_reference": "SC09_ETHICAL_REFLECTION",
+  "scene_goal": "Encourage reflection on ethical responsibilities and human-AI alignment.",
+  "duration_seconds": 12,
+  "narration": "Yet the ultimate question endures: will this intelligence mirror our highest values or our deepest flaws?",
+  "video_prompt": "Cinematic medium shot of Dr. Elena Vance standing on a high-altitude glass balcony during sunset. She holds a small, palm-sized version of the glowing azure neural sphere, looking into it thoughtfully as warm sunset light catches her face. High cinematic depth, 8k film texture.",
+  "camera_movement": "Slow pull-back camera motion revealing the wide horizon",
+  "lighting": "Warm golden hour backlight creating dramatic long shadows and soft facial glows",
+  "music_style": "Solitary emotional piano melody with delicate ambient atmosphere",
+  "transition": "Slow fade to medium shot",
+  "voice_emotion": "Deeply reflective and earnest",
+  "character_reference": "A signature glowing translucent azure sphere containing intricate webbed neural filaments, accompanied by Dr. Elena Vance, a thoughtful female researcher with tied-back dark hair in a charcoal coat.",
+  "video_style": "cinematic documentary",
+  "aspect_ratio": "16:9",
+  "negative_prompt": "text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image."
+}

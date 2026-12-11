@@ -1,0 +1,32 @@
+Scene Reference:
+SCENE_10_HORIZON
+
+Scene Goal:
+Conclude with an inspiring vision of the future of human-AI co-evolution.
+
+Video Prompt:
+Dr. Elena Vance holding the compact glowing blue glass neural core in her hands, stepping out onto an open terrace at sunrise. Golden sunbeams illuminate her face and the glowing core. In the background, a sustainable futuristic city gleams under a clear sky. Epic scale, cinematic masterpiece, hyper-realistic documentary finale shot.
+
+Camera Movement:
+Slow backward crane shot rising into the sky to reveal the grand horizon.
+
+Lighting:
+Dramatic golden morning sunrise light, sun flares, vibrant light beams.
+
+Music Style:
+Full majestic orchestral payoff blending with electronic ambient pads.
+
+Voice Emotion:
+Profound, inspiring, hopeful
+
+Character Reference:
+Dr. Elena Vance, 38-year-old female scientist, short dark hair with a silver streak, charcoal turtleneck under a minimalist gray lab coat, accompanied by a glowing blue glass neural core.
+
+Video Style:
+cinematic documentary
+
+Aspect Ratio:
+16:9
+
+Negative Prompt:
+text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image.

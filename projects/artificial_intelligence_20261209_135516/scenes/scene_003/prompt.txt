@@ -1,0 +1,32 @@
+Scene Reference:
+SC03_MOLECULAR_DISCOVERY
+
+Scene Goal:
+Illustrate AI's breakthrough applications in medical research and complex scientific analysis.
+
+Video Prompt:
+Macro photorealistic shot inside a high-tech laboratory where the glowing azure neural sphere projects complex glowing 3D molecular structures and protein folds into the air. Microscopic liquid particles drift in shallow depth of field. Ultra-detailed 8k scientific documentation visual.
+
+Camera Movement:
+Slow 180-degree arc rotation around the floating molecular hologram
+
+Lighting:
+Clean clinical laboratory daylight blended with bright cyan holographic radiance
+
+Music Style:
+Uplifting orchestral strings rising above rhythmic electronic pulses
+
+Voice Emotion:
+Hopeful and curious
+
+Character Reference:
+A signature glowing translucent azure sphere containing intricate webbed neural filaments, accompanied by Dr. Elena Vance, a thoughtful female researcher with tied-back dark hair in a charcoal coat.
+
+Video Style:
+cinematic documentary
+
+Aspect Ratio:
+16:9
+
+Negative Prompt:
+text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image.

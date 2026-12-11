@@ -1,0 +1,22 @@
+{
+  "project": {
+    "title": "The Synthetic Horizon: The Evolution of Artificial Intelligence",
+    "topic": "Artificial Intelligence",
+    "total_scenes": 10
+  },
+  "scene_number": 2,
+  "scene_reference": "SC02_DATA_STREAM",
+  "scene_goal": "Demonstrate the vast scale of human knowledge being absorbed and organized by neural networks.",
+  "duration_seconds": 12,
+  "narration": "Billions of thoughts, images, and human memories filtered through microscopic webs of silicon and code.",
+  "video_prompt": "Cinematic shot of Dr. Elena Vance walking down a sleek server corridor lined with glowing futuristic data towers. Streams of azure holographic data flow into the signature translucent glowing neural sphere floating alongside her. Crisp reflections on polished glass flooring, 8k hyper-realism.",
+  "camera_movement": "Smooth tracking side-shot moving parallel to the character",
+  "lighting": "Cool neon blue edge lighting mixed with soft overhead white LEDs",
+  "music_style": "Pulsing rhythmic electronic synth with warm bass synth pads",
+  "transition": "Cross dissolve",
+  "voice_emotion": "Focused and analytical",
+  "character_reference": "A signature glowing translucent azure sphere containing intricate webbed neural filaments, accompanied by Dr. Elena Vance, a thoughtful female researcher with tied-back dark hair in a charcoal coat.",
+  "video_style": "cinematic documentary",
+  "aspect_ratio": "16:9",
+  "negative_prompt": "text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image."
+}

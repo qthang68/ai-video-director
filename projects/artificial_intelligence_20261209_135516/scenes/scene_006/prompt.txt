@@ -1,0 +1,32 @@
+Scene Reference:
+SC06_SMART_CITIES
+
+Scene Goal:
+Illustrate AI managing modern infrastructure and urban sustainability.
+
+Video Prompt:
+High-altitude aerial shot of a futuristic eco-metropolis at twilight. Glowing azure light pulses flow along transit lines like digital arteries, mirroring the neural web pattern of the central core floating in high orbit above the skyline. Cinematic 8k cityscape, crisp reflections.
+
+Camera Movement:
+High-altitude slow downward tilt tracking shot
+
+Lighting:
+Vibrant city night lights contrasting with deep navy dusk skies
+
+Music Style:
+Energetic synthwave driving beat with expansive cinematic pads
+
+Voice Emotion:
+Exhilarating and grand
+
+Character Reference:
+A signature glowing translucent azure sphere containing intricate webbed neural filaments, accompanied by Dr. Elena Vance, a thoughtful female researcher with tied-back dark hair in a charcoal coat.
+
+Video Style:
+cinematic documentary
+
+Aspect Ratio:
+16:9
+
+Negative Prompt:
+text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image.

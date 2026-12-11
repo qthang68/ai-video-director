@@ -1,0 +1,32 @@
+Scene Reference:
+SC04_SYNTHETIC_CREATIVITY
+
+Scene Goal:
+Highlight the rise of generative creative capabilities in modern AI models.
+
+Video Prompt:
+Cinematic shot of a surreal landscape morphing from monochrome wireframes into a vibrant, hyper-realistic digital forest. Bright glowing azure light trails from the floating neural core streak through the trees, painting bioluminescent fauna into existence. Rich colors, 8k resolution.
+
+Camera Movement:
+Low-angle crane shot lifting smoothly up into the forest canopy
+
+Lighting:
+Golden hour sunlight merging with iridescent blue ambient bioluminescence
+
+Music Style:
+Harmonic piano solo layered with ethereal ambient synthesizer pads
+
+Voice Emotion:
+Wondrous and poetic
+
+Character Reference:
+A signature glowing translucent azure sphere containing intricate webbed neural filaments, accompanied by Dr. Elena Vance, a thoughtful female researcher with tied-back dark hair in a charcoal coat.
+
+Video Style:
+cinematic documentary
+
+Aspect Ratio:
+16:9
+
+Negative Prompt:
+text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image.

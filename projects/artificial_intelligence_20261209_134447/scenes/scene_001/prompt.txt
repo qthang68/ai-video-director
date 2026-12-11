@@ -1,0 +1,32 @@
+Scene Reference:
+SCENE_01_SPARK
+
+Scene Goal:
+Introduce the philosophical concept of artificial thought awakening within modern technology.
+
+Video Prompt:
+A dimly lit futuristic laboratory. Dr. Elena Vance, a 38-year-old female scientist with short dark hair featuring a distinct silver streak, wearing a dark gray turtleneck under a minimalist coat, gazes thoughtfully at a glowing blue glass neural core floating above a glass desk. Microscopic light filaments pulse inside the glass core like synaptic firings. Cinematic documentary tone, photorealistic 8k, subtle dust motes floating in light beams, moody dark atmospheric background.
+
+Camera Movement:
+Slow forward push-in toward the protagonist's eyes reflecting the light.
+
+Lighting:
+Low-key key light from the glowing blue neural core, soft fill lighting on the subject's face.
+
+Music Style:
+Ambient atmospheric synth drone with subtle rhythmic heartbeat pulses.
+
+Voice Emotion:
+Contemplative, authoritative, deep
+
+Character Reference:
+Dr. Elena Vance, 38-year-old female scientist, short dark hair with a silver streak, charcoal turtleneck under a minimalist gray lab coat, accompanied by a glowing blue glass neural core.
+
+Video Style:
+cinematic documentary
+
+Aspect Ratio:
+16:9
+
+Negative Prompt:
+text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image.

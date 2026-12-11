@@ -1,0 +1,22 @@
+{
+  "project": {
+    "title": "Echoes of Intelligence: The AI Revolution",
+    "topic": "Artificial Intelligence",
+    "total_scenes": 10
+  },
+  "scene_number": 8,
+  "scene_reference": "SCENE_08_ETHICS",
+  "scene_goal": "Address the critical responsibilities, ethics, and human governance of AI.",
+  "duration_seconds": 12,
+  "narration": "Yet, with immense power comes profound responsibility. Ensuring transparency, safety, and human alignment remains our greatest challenge.",
+  "video_prompt": "Dr. Elena Vance stands alone near a high glass balcony overlooking the quiet nighttime city skyline. The glowing blue neural core rests safely in a portable glass case beside her. Reflective look on her face as soft wind blows her hair. Dark moody tones, dramatic documentary framing, shallow depth of field.",
+  "camera_movement": "Static medium shot with subtle handheld camera sway.",
+  "lighting": "Moody low-key ambient city night lights with soft side illumination.",
+  "music_style": "Somber cello soloist over subtle atmospheric piano chords.",
+  "transition": "Slow crossfade",
+  "voice_emotion": "Solemn, cautious, thoughtful",
+  "character_reference": "Dr. Elena Vance, 38-year-old female scientist, short dark hair with a silver streak, charcoal turtleneck under a minimalist gray lab coat, accompanied by a glowing blue glass neural core.",
+  "video_style": "cinematic documentary",
+  "aspect_ratio": "16:9",
+  "negative_prompt": "text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image."
+}

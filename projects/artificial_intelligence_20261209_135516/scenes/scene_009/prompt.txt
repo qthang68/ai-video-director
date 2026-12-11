@@ -1,0 +1,32 @@
+Scene Reference:
+SC09_ETHICAL_REFLECTION
+
+Scene Goal:
+Encourage reflection on ethical responsibilities and human-AI alignment.
+
+Video Prompt:
+Cinematic medium shot of Dr. Elena Vance standing on a high-altitude glass balcony during sunset. She holds a small, palm-sized version of the glowing azure neural sphere, looking into it thoughtfully as warm sunset light catches her face. High cinematic depth, 8k film texture.
+
+Camera Movement:
+Slow pull-back camera motion revealing the wide horizon
+
+Lighting:
+Warm golden hour backlight creating dramatic long shadows and soft facial glows
+
+Music Style:
+Solitary emotional piano melody with delicate ambient atmosphere
+
+Voice Emotion:
+Deeply reflective and earnest
+
+Character Reference:
+A signature glowing translucent azure sphere containing intricate webbed neural filaments, accompanied by Dr. Elena Vance, a thoughtful female researcher with tied-back dark hair in a charcoal coat.
+
+Video Style:
+cinematic documentary
+
+Aspect Ratio:
+16:9
+
+Negative Prompt:
+text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image.

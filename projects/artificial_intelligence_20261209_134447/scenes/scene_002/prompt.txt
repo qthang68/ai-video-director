@@ -1,0 +1,32 @@
+Scene Reference:
+SCENE_02_ARCHITECT
+
+Scene Goal:
+Demonstrate the sheer scale of human data transformed into machine understanding.
+
+Video Prompt:
+Inside a sleek high-tech server vault with warm ambient floor lighting. Dr. Elena Vance inspects suspended semi-transparent glass screens displaying luminous blue streaming data ribbons. The ribbons form intricate mathematical topographies in mid-air around her. photorealistic documentary look, sharp focus, rich depth of field, subtle warm and cool color contrast.
+
+Camera Movement:
+Smooth tracking shot moving sideways alongside the character.
+
+Lighting:
+Cinematic volumetric lighting filtering through transparent server racks.
+
+Music Style:
+Minimalist piano melody blending into pulsing digital textures.
+
+Voice Emotion:
+Informative, inspiring
+
+Character Reference:
+Dr. Elena Vance, 38-year-old female scientist, short dark hair with a silver streak, charcoal turtleneck under a minimalist gray lab coat, accompanied by a glowing blue glass neural core.
+
+Video Style:
+cinematic documentary
+
+Aspect Ratio:
+16:9
+
+Negative Prompt:
+text, subtitles, watermark, logo, blurry, low quality, distorted face, extra fingers, duplicate objects, artifacts, cropped image, noisy image.
