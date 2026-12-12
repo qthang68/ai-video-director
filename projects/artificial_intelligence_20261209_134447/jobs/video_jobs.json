@@ -12,10 +12,22 @@
     "output_video": "projects\\artificial_intelligence_20261209_134447\\scenes\\scene_001\\video.mp4",
     "retry_count": 0,
     "last_error": null,
-    "started_at": "2026-12-10 19:35:24",
-    "completed_at": "2026-12-10 19:35:25",
-    "render_duration_seconds": 1.0,
-    "render_attempts": 0
+    "started_at": "2026-12-12T04:28:03+00:00",
+    "completed_at": "2026-12-12T04:34:22+00:00",
+    "render_duration_seconds": null,
+    "render_attempts": 1,
+    "actual_duration_seconds": 10.027,
+    "duration_difference_seconds": -1.973,
+    "render_engine": "gemini_omni",
+    "media_info": {
+      "duration_seconds": 10.027,
+      "video_codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "has_audio": true
+    },
+    "imported_from": "C:\\Development\\ai-projtects\\ai-video-director\\projects\\artificial_intelligence_20261209_134447\\scenes\\scene_001\\video_real_test.mp4",
+    "imported_at": "2026-12-12T04:34:22+00:00"
   },
   {
     "job_id": "scene_002",
@@ -30,10 +42,21 @@
     "output_video": "projects\\artificial_intelligence_20261209_134447\\scenes\\scene_002\\video.mp4",
     "retry_count": 0,
     "last_error": null,
-    "started_at": "2026-12-10 19:35:25",
-    "completed_at": "2026-12-10 19:35:26",
-    "render_duration_seconds": 1.01,
-    "render_attempts": 0
+    "started_at": "2026-12-12T08:34:29+00:00",
+    "completed_at": "2026-12-12T08:35:03+00:00",
+    "render_duration_seconds": 33.75,
+    "render_attempts": 1,
+    "actual_duration_seconds": 10.027,
+    "duration_difference_seconds": -1.973,
+    "render_engine": "gemini_omni",
+    "interaction_id": "v1_ChdNd2NkYTlqVEk5cTZ2cjBQaUx5Y2dBbxIXTXdjZGE5alRJOXE2dnIwUGlMeWNnQW8",
+    "media_info": {
+      "duration_seconds": 10.027,
+      "video_codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "has_audio": true
+    }
   },
   {
     "job_id": "scene_003",
@@ -46,13 +69,23 @@
     "narration_file": "projects\\artificial_intelligence_20261209_134447\\scenes\\scene_003\\narration.txt",
     "scene_json": "projects\\artificial_intelligence_20261209_134447\\scenes\\scene_003\\scene.json",
     "output_video": "projects\\artificial_intelligence_20261209_134447\\scenes\\scene_003\\video.mp4",
-    "retry_count": 1,
+    "retry_count": 2,
     "last_error": null,
-    "started_at": "2026-12-10 19:57:49",
-    "completed_at": "2026-12-10 19:57:51",
-    "render_duration_seconds": 1.01,
-    "render_attempts": 1,
-    "render_engine": "mock"
+    "started_at": "2026-12-12T08:27:21+00:00",
+    "completed_at": "2026-12-12T08:28:01+00:00",
+    "render_duration_seconds": 40.09,
+    "render_attempts": 4,
+    "render_engine": "gemini_omni",
+    "actual_duration_seconds": 10.027,
+    "duration_difference_seconds": -1.973,
+    "interaction_id": "v1_ChdqUVVkYTVDZkRicW12cjBQbHJ2QmdBVRIXalFVZGE1Q2ZEYnFtdnIwUGxydkJnQVU",
+    "media_info": {
+      "duration_seconds": 10.027,
+      "video_codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "has_audio": true
+    }
   },
   {
     "job_id": "scene_004",
@@ -67,10 +100,21 @@
     "output_video": "projects\\artificial_intelligence_20261209_134447\\scenes\\scene_004\\video.mp4",
     "retry_count": 0,
     "last_error": null,
-    "started_at": "2026-12-10 19:35:27",
-    "completed_at": "2026-12-10 19:35:28",
-    "render_duration_seconds": 1.01,
-    "render_attempts": 0
+    "started_at": "2026-12-12T08:38:55+00:00",
+    "completed_at": "2026-12-12T08:39:30+00:00",
+    "render_duration_seconds": 34.75,
+    "render_attempts": 1,
+    "actual_duration_seconds": 10.027,
+    "duration_difference_seconds": -1.973,
+    "render_engine": "gemini_omni",
+    "interaction_id": "v1_ChdQZ2dkYTd2Wk1kdWV2cjBQdGF2YXdBbxIXUGdnZGE3dlpNZHVldnIwUHRhdmF3QW8",
+    "media_info": {
+      "duration_seconds": 10.027,
+      "video_codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "has_audio": true
+    }
   },
   {
     "job_id": "scene_005",
@@ -85,10 +129,21 @@
     "output_video": "projects\\artificial_intelligence_20261209_134447\\scenes\\scene_005\\video.mp4",
     "retry_count": 0,
     "last_error": null,
-    "started_at": "2026-12-10 19:35:28",
-    "completed_at": "2026-12-10 19:35:29",
-    "render_duration_seconds": 1.01,
-    "render_attempts": 0
+    "started_at": "2026-12-12T08:39:45+00:00",
+    "completed_at": "2026-12-12T08:40:20+00:00",
+    "render_duration_seconds": 35.03,
+    "render_attempts": 1,
+    "actual_duration_seconds": 10.027,
+    "duration_difference_seconds": -1.973,
+    "render_engine": "gemini_omni",
+    "interaction_id": "v1_Chdid2dkYTl2Vkk4VHkycm9QMS1DWTJBSRIXYndnZGE5dlZJOFR5MnJvUDEtQ1kyQUk",
+    "media_info": {
+      "duration_seconds": 10.027,
+      "video_codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "has_audio": true
+    }
   },
   {
     "job_id": "scene_006",
@@ -103,10 +158,21 @@
     "output_video": "projects\\artificial_intelligence_20261209_134447\\scenes\\scene_006\\video.mp4",
     "retry_count": 0,
     "last_error": null,
-    "started_at": "2026-12-10 19:35:29",
-    "completed_at": "2026-12-10 19:35:30",
-    "render_duration_seconds": 1.01,
-    "render_attempts": 0
+    "started_at": "2026-12-12T08:40:23+00:00",
+    "completed_at": "2026-12-12T08:40:56+00:00",
+    "render_duration_seconds": 33.38,
+    "render_attempts": 1,
+    "actual_duration_seconds": 10.027,
+    "duration_difference_seconds": -1.973,
+    "render_engine": "gemini_omni",
+    "interaction_id": "v1_ChdsQWdkYS03Y0ZxRE92cjBQNkl1RnNBNBIXbEFnZGEtN2NGcURPdnIwUDZJdUZzQTQ",
+    "media_info": {
+      "duration_seconds": 10.027,
+      "video_codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "has_audio": true
+    }
   },
   {
     "job_id": "scene_007",
@@ -121,10 +187,21 @@
     "output_video": "projects\\artificial_intelligence_20261209_134447\\scenes\\scene_007\\video.mp4",
     "retry_count": 0,
     "last_error": null,
-    "started_at": "2026-12-10 19:35:30",
-    "completed_at": "2026-12-10 19:35:31",
-    "render_duration_seconds": 1.0,
-    "render_attempts": 0
+    "started_at": "2026-12-12T08:41:23+00:00",
+    "completed_at": "2026-12-12T08:41:59+00:00",
+    "render_duration_seconds": 35.74,
+    "render_attempts": 1,
+    "actual_duration_seconds": 10.027,
+    "duration_difference_seconds": -1.973,
+    "render_engine": "gemini_omni",
+    "interaction_id": "v1_ChYwd2dkYS0zSkNlV0QxZThQcmNhYVlREhYwd2dkYS0zSkNlV0QxZThQcmNhYVlR",
+    "media_info": {
+      "duration_seconds": 10.027,
+      "video_codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "has_audio": true
+    }
   },
   {
     "job_id": "scene_008",
@@ -139,10 +216,21 @@
     "output_video": "projects\\artificial_intelligence_20261209_134447\\scenes\\scene_008\\video.mp4",
     "retry_count": 0,
     "last_error": null,
-    "started_at": "2026-12-10 19:35:31",
-    "completed_at": "2026-12-10 19:35:32",
-    "render_duration_seconds": 1.01,
-    "render_attempts": 0
+    "started_at": "2026-12-12T08:42:03+00:00",
+    "completed_at": "2026-12-12T08:42:39+00:00",
+    "render_duration_seconds": 36.0,
+    "render_attempts": 1,
+    "actual_duration_seconds": 10.027,
+    "duration_difference_seconds": -1.973,
+    "render_engine": "gemini_omni",
+    "interaction_id": "v1_ChdfUWdkYTRmWkNKNjh2cjBQa3ZqeTRBSRIXX1FnZGE0ZlpDSjY4dnIwUGt2ank0QUk",
+    "media_info": {
+      "duration_seconds": 10.027,
+      "video_codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "has_audio": true
+    }
   },
   {
     "job_id": "scene_009",
@@ -157,10 +245,21 @@
     "output_video": "projects\\artificial_intelligence_20261209_134447\\scenes\\scene_009\\video.mp4",
     "retry_count": 0,
     "last_error": null,
-    "started_at": "2026-12-10 19:35:32",
-    "completed_at": "2026-12-10 19:35:33",
-    "render_duration_seconds": 1.01,
-    "render_attempts": 0
+    "started_at": "2026-12-12T08:43:12+00:00",
+    "completed_at": "2026-12-12T08:43:53+00:00",
+    "render_duration_seconds": 40.97,
+    "render_attempts": 1,
+    "actual_duration_seconds": 10.027,
+    "duration_difference_seconds": -1.973,
+    "render_engine": "gemini_omni",
+    "interaction_id": "v1_ChdSQWtkYTVDZ0pJYVQwLWtQdFpLZ3VRMBIXUkFrZGE1Q2dKSWFUMC1rUHRaS2d1UTA",
+    "media_info": {
+      "duration_seconds": 10.027,
+      "video_codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "has_audio": true
+    }
   },
   {
     "job_id": "scene_010",
@@ -175,9 +274,20 @@
     "output_video": "projects\\artificial_intelligence_20261209_134447\\scenes\\scene_010\\video.mp4",
     "retry_count": 0,
     "last_error": null,
-    "started_at": "2026-12-10 19:35:33",
-    "completed_at": "2026-12-10 19:35:34",
-    "render_duration_seconds": 1.01,
-    "render_attempts": 0
+    "started_at": "2026-12-12T08:44:21+00:00",
+    "completed_at": "2026-12-12T08:45:02+00:00",
+    "render_duration_seconds": 40.48,
+    "render_attempts": 1,
+    "actual_duration_seconds": 10.027,
+    "duration_difference_seconds": -1.973,
+    "render_engine": "gemini_omni",
+    "interaction_id": "v1_ChdpZ2tkYThIYUdKRGdyZmNQcUt6TDZRcxIXaWdrZGE4SGFHSkRncmZjUHFLekw2UXM",
+    "media_info": {
+      "duration_seconds": 10.027,
+      "video_codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "has_audio": true
+    }
   }
 ]

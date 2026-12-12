@@ -1,11 +1,16 @@
+import hashlib
 import json
 import os
+import subprocess
+import sys
 from asyncio import subprocess
 from datetime import datetime, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
 from google import genai
+
+from publish_guard import assess
 
 PROJECTS_DIR = Path("projects")
 
@@ -220,6 +225,10 @@ def build_project_status(project):
         or not manifest_exists
     )
 
+    approval = get_human_review_status(project)
+
+    publish = build_publish_readiness(project)
+
     return {
         "name": project.name,
         "project": project,
@@ -244,6 +253,13 @@ def build_project_status(project):
         "error_count": error_count,
         "warning_count": warning_count,
         "top_fix": top_fix,
+        "human_review": approval["human_review"],
+        "reviewer": approval["reviewer"],
+        "approved_at": approval["approved_at"],
+        "approval_valid": approval["approval_valid"],
+        "final_status": approval["final_status"],
+        "publish_status": publish["final_status"],
+        "next_action": publish["next_action"],
     }
 
 
@@ -275,6 +291,135 @@ def match_filter(item, filter_choice):
     return True
 
 
+def build_publish_overview():
+
+    projects = load_projects()
+
+    overview = {
+        "total_projects": len(projects),
+        "published": 0,
+        "ready_for_publish": 0,
+        "not_ready": 0,
+        "human_review_pending": 0,
+        "human_review_approved": 0,
+        "human_review_expired": 0,
+        "projects": [],
+    }
+
+    for project in projects:
+        try:
+            readiness = build_publish_readiness(project)
+
+            status = readiness.get("final_status", "NOT_READY")
+
+            human_review = readiness.get("human_review", "PENDING")
+
+            approval_valid = readiness.get("approval_valid", False)
+
+        except Exception as e:
+            status = "NOT_READY"
+            human_review = "PENDING"
+            approval_valid = False
+
+            print(f"Warning: {project.name}: {e}")
+
+        # ----------------------------------
+        # PUBLISH STATUS
+        # ----------------------------------
+
+        if status == "PUBLISHED":
+            overview["published"] += 1
+
+        elif status == "READY_FOR_PUBLISH":
+            overview["ready_for_publish"] += 1
+
+        else:
+            overview["not_ready"] += 1
+
+        # ----------------------------------
+        # HUMAN REVIEW STATUS
+        # ----------------------------------
+
+        if human_review == "APPROVED" and approval_valid:
+            overview["human_review_approved"] += 1
+
+        elif human_review == "EXPIRED":
+            overview["human_review_expired"] += 1
+
+        else:
+            overview["human_review_pending"] += 1
+
+        # ----------------------------------
+        # PROJECT DETAILS
+        # ----------------------------------
+
+        overview["projects"].append(
+            {
+                "name": project.name,
+                "publish_status": status,
+                "human_review": human_review,
+                "approval_valid": approval_valid,
+            }
+        )
+
+    return overview
+
+
+def show_publish_overview():
+
+    overview = build_publish_overview()
+
+    print("\n=========================================")
+    print("PUBLISH OVERVIEW")
+    print("=========================================")
+
+    print(f"Total Projects       : {overview['total_projects']}")
+
+    print()
+
+    print(f"Published            : {overview['published']}")
+
+    print(f"Ready For Publish    : {overview['ready_for_publish']}")
+
+    print(f"Not Ready            : {overview['not_ready']}")
+
+    print()
+
+    print(f"Human Review Approved: {overview['human_review_approved']}")
+
+    print(f"Human Review Pending : {overview['human_review_pending']}")
+
+    print(f"Human Review Expired : {overview['human_review_expired']}")
+
+    print("\n=========================================")
+
+    total = overview["total_projects"]
+
+    if total > 0:
+        published_rate = round(overview["published"] / total * 100, 1)
+
+        ready_rate = round(overview["ready_for_publish"] / total * 100, 1)
+
+        print(f"Published Rate       : {published_rate}%")
+
+        print(f"Ready Rate           : {ready_rate}%")
+
+    print("=========================================")
+    print("\nPROJECT PUBLISH STATUS")
+    print("=========================================")
+
+    for item in overview["projects"]:
+        print()
+
+        print(f"Project      : {item['name']}")
+
+        print(f"Publish      : {item['publish_status']}")
+
+        print(f"Human Review : {item['human_review']}")
+
+        print(f"Approval     : {item['approval_valid']}")
+
+
 # ==========================================
 # DASHBOARD
 # ==========================================
@@ -297,6 +442,14 @@ def show_dashboard(filter_choice):
 
     print("=" * 150)
 
+    # ==========================================
+    # PUBLISH OVERVIEW
+    # ==========================================
+
+    show_publish_overview()
+
+    print()
+
     print(
         f"{'PROJECT':35}"
         f"{'SCENES':>8}"
@@ -308,6 +461,9 @@ def show_dashboard(filter_choice):
         f"{'FAILED':>10}"
         f"{'STATUS':>18}"
         f"{'READY':>10}"
+        f"{'HUMAN REVIEW':>15}"
+        f"{'FINAL STATUS':>20}"
+        f"{'PUBLISH':>20}"
     )
 
     print("-" * 150)
@@ -328,7 +484,10 @@ def show_dashboard(filter_choice):
             f"{item['rendering']:>10}"
             f"{item['failed']:>10}"
             f"{item['status']:>18}"
-            f"{'YES' if item['ready'] else 'NO':>10}"
+            f"{item['ready']!s:>8}"
+            f"{item.get('human_review', 'PENDING'):>15}"
+            f"{item.get('final_status', 'NOT_APPROVED'):>20}"
+            f"{item.get('publish_status', 'NOT_READY'):>20}"
         )
 
 
@@ -385,6 +544,18 @@ def show_project_details():
     print(f"Status       : {item['status']}")
 
     print(f"Ready        : {item['ready']}")
+
+    print("\nFINAL MOVIE APPROVAL")
+
+    print(f"Human Review : {item.get('human_review', 'PENDING')}")
+
+    print(f"Reviewer     : {item.get('reviewer') or 'N/A'}")
+
+    print(f"Approved At  : {item.get('approved_at') or 'N/A'}")
+
+    print(f"Approval Valid: {item.get('approval_valid', False)}")
+
+    print(f"Final Status : {item.get('final_status', 'NOT_APPROVED')}")
 
 
 def show_render_health():
@@ -1073,7 +1244,603 @@ def menu():
     print("13. RUN SUGGESTED FIX")
     print("14. CHECK OMNI STATUS")
     print("15. OMNI RETRY STATUS")
+    print("16. FINAL MOVIE APPROVAL")
+    print("17. PUBLISH READINESS")
+    print("18. PUBLISH HISTORY")
+    print("19. PUBLISH OVERVIEW")
     print("Q. QUIT")
+
+
+def get_human_review_status(project):
+
+    output_dir = project / "output"
+
+    approval_file = output_dir / "final_movie_approval.json"
+
+    video_file = output_dir / "movie_complete.mp4"
+
+    result = {
+        "human_review": "PENDING",
+        "reviewer": None,
+        "approved_at": None,
+        "technical_qc": None,
+        "final_status": "NOT_APPROVED",
+        "approval_valid": False,
+        "reason": None,
+    }
+
+    if not approval_file.is_file():
+        result["reason"] = "Approval report not found"
+        return result
+
+    if not video_file.is_file():
+        result["reason"] = "Final video not found"
+        return result
+
+    try:
+        with open(approval_file, "r", encoding="utf-8") as f:
+            approval = json.load(f)
+
+        result["reviewer"] = approval.get("reviewer")
+
+        result["approved_at"] = approval.get("approved_at")
+
+        result["technical_qc"] = approval.get("technical_qc")
+
+        if approval.get("project") != project.name:
+            result["reason"] = "Project mismatch"
+            return result
+
+        if approval.get("human_review") != "APPROVED":
+            result["reason"] = "Human review not approved"
+            return result
+
+        expected_hash = approval.get("video_sha256")
+
+        if not expected_hash:
+            result["reason"] = "Missing video SHA256"
+            return result
+
+        sha256 = hashlib.sha256()
+
+        with open(video_file, "rb") as f:
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                sha256.update(chunk)
+
+        current_hash = sha256.hexdigest()
+
+        if current_hash != expected_hash:
+            result["human_review"] = "EXPIRED"
+
+            result["reason"] = "Video changed after approval"
+
+            return result
+
+        result["human_review"] = "APPROVED"
+
+        result["approval_valid"] = True
+
+        result["final_status"] = "READY_FOR_PUBLISH"
+
+    except (OSError, ValueError, TypeError) as e:
+        result["reason"] = str(e)
+
+    return result
+
+
+def show_final_movie_approval():
+
+    projects = load_projects()
+
+    if not projects:
+        print("\nNo projects found.")
+        return
+
+    print("\nAVAILABLE PROJECTS")
+
+    for index, project in enumerate(projects, start=1):
+        print(f"{index}. {project.name}")
+
+    selection = input("\nSelect project: ").strip()
+
+    if not selection.isdigit():
+        print("Invalid selection.")
+        return
+
+    index = int(selection)
+
+    if not 1 <= index <= len(projects):
+        print("Invalid project number.")
+        return
+
+    project = projects[index - 1]
+
+    approval = get_human_review_status(project)
+
+    print("\n=================================")
+    print("FINAL MOVIE APPROVAL")
+    print("=================================")
+
+    print(f"Project       : {project.name}")
+
+    print(f"Technical QC  : {approval['technical_qc']}")
+
+    print(f"Human Review  : {approval['human_review']}")
+
+    print(f"Reviewer      : {approval['reviewer']}")
+
+    print(f"Approved At   : {approval['approved_at']}")
+
+    print(f"Approval Valid: {approval['approval_valid']}")
+
+    print(f"Final Status  : {approval['final_status']}")
+
+    if approval["reason"]:
+        print(f"\nReason: {approval['reason']}")
+
+    if approval["approval_valid"]:
+        print("\nFinal movie is approved.")
+
+        return
+
+    print("\nHuman review is required.")
+
+    answer = input("\nRun final_qc_approval.py? (y/N): ").strip().lower()
+
+    if answer != "y":
+        return
+
+    script_file = Path(__file__).resolve().parent / "final_qc_approval.py"
+
+    if not script_file.is_file():
+        print("Approval script not found.")
+        return
+
+    print("\nStarting Human Review...")
+
+    subprocess.run(
+        [sys.executable, str(script_file)], cwd=script_file.parent, check=False
+    )
+
+    updated = get_human_review_status(project)
+
+    print("\nUpdated Status:", updated["final_status"])
+
+
+def build_publish_readiness(project):
+
+    output_dir = project / "output"
+
+    result = {
+        "project": project.name,
+        "render": "UNKNOWN",
+        "pipeline_qc": "UNKNOWN",
+        "final_movie": "MISSING",
+        "final_qc": "UNKNOWN",
+        "human_review": "PENDING",
+        "approval_valid": False,
+        "final_status": "NOT_READY",
+        "next_action": None,
+    }
+
+    # ======================================
+    # RENDER MANIFEST
+    # ======================================
+
+    manifest_file = output_dir / "render_manifest.json"
+
+    if manifest_file.is_file():
+        try:
+            with open(manifest_file, "r", encoding="utf-8") as f:
+                manifest = json.load(f)
+
+            total = manifest.get("scene_count", 0)
+
+            completed = manifest.get("completed", 0)
+
+            failed = manifest.get("failed", 0)
+
+            if (
+                total > 0
+                and completed == total
+                and failed == 0
+                and manifest.get("ready_for_merge") is True
+            ):
+                result["render"] = "COMPLETED"
+
+            else:
+                result["render"] = "INCOMPLETE"
+
+        except (OSError, ValueError, TypeError):
+            result["render"] = "ERROR"
+
+    # ======================================
+    # PIPELINE QC
+    # ======================================
+
+    qc_reports = sorted(
+        output_dir.glob("qc_report_*.json"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+
+    if qc_reports:
+        try:
+            with open(qc_reports[0], "r", encoding="utf-8") as f:
+                qc = json.load(f)
+
+            if qc.get("project") != project.name:
+                result["pipeline_qc"] = "ERROR"
+
+            else:
+                result["pipeline_qc"] = qc.get("health", "UNKNOWN")
+
+        except (OSError, ValueError, TypeError):
+            result["pipeline_qc"] = "ERROR"
+
+    # ======================================
+    # FINAL MOVIE
+    # ======================================
+
+    movie_file = output_dir / "movie_complete.mp4"
+
+    if movie_file.is_file():
+        try:
+            if movie_file.stat().st_size > 1024:
+                result["final_movie"] = "AVAILABLE"
+
+        except OSError:
+            result["final_movie"] = "ERROR"
+
+    # ======================================
+    # FINAL MOVIE QC
+    # ======================================
+
+    final_reports = sorted(
+        output_dir.glob("final_movie_qc_*.json"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+
+    if final_reports:
+        try:
+            with open(final_reports[0], "r", encoding="utf-8") as f:
+                final_qc = json.load(f)
+
+            if final_qc.get("project") != project.name:
+                result["final_qc"] = "ERROR"
+
+            elif (
+                final_qc.get("technical_pass") is True
+                and final_qc.get("error_count") == 0
+            ):
+                result["final_qc"] = "PASS"
+
+            else:
+                result["final_qc"] = "FAIL"
+
+            if (
+                movie_file.is_file()
+                and final_reports[0].stat().st_mtime_ns < movie_file.stat().st_mtime_ns
+            ):
+                result["final_qc"] = "STALE"
+
+        except (OSError, ValueError, TypeError):
+            result["final_qc"] = "ERROR"
+
+    # ======================================
+    # HUMAN REVIEW
+    # ======================================
+
+    approval = get_human_review_status(project)
+
+    result["human_review"] = approval.get("human_review", "PENDING")
+
+    result["approval_valid"] = approval.get("approval_valid", False)
+
+    # ======================================
+    # PUBLISH READINESS
+    # ======================================
+
+    if result["render"] != "COMPLETED":
+        result["next_action"] = "Complete video rendering"
+
+    elif result["pipeline_qc"] != "HEALTHY":
+        result["next_action"] = "Run qc_report.py"
+
+    elif result["final_movie"] != "AVAILABLE":
+        result["next_action"] = "Run ffmpeg_final.py"
+
+    elif result["final_qc"] != "PASS":
+        result["next_action"] = "Run final_movie_qc.py"
+
+    elif not result["approval_valid"]:
+        result["next_action"] = "Complete Human Review"
+
+    else:
+        result["final_status"] = "READY_FOR_PUBLISH"
+
+        result["next_action"] = "Publish final video"
+
+    guard = assess(project)
+
+    result["final_status"] = guard["final_status"]
+
+    result["platform"] = guard.get("platform")
+
+    result["published_at"] = guard.get("published_at")
+
+    result["publication_reference"] = guard.get("publication_reference")
+
+    if guard["final_status"] == "PUBLISHED":
+        result["next_action"] = "Video already published"
+
+    elif guard["final_status"] == "READY_FOR_PUBLISH":
+        result["next_action"] = "Publish final video"
+
+    else:
+        result["next_action"] = (
+            guard["errors"][0] if guard["errors"] else "Complete publish requirements"
+        )
+
+    result["video_integrity"] = guard["checks"]["video_integrity"]
+
+    result["qc_freshness"] = guard["checks"]["qc_freshness"]
+
+    result["publish_blockers"] = guard["errors"]
+
+    if guard["final_status"] != "READY_FOR_PUBLISH":
+        result["final_status"] = "NOT_READY"
+
+        if guard["errors"]:
+            result["next_action"] = guard["errors"][0]
+
+    return result
+
+
+def show_publish_readiness():
+
+    projects = load_projects()
+
+    if not projects:
+        print("\nNo projects found.")
+        return
+
+    print("\n=================================")
+    print("AVAILABLE PROJECTS")
+    print("=================================")
+
+    for index, project in enumerate(projects, start=1):
+        print(f"{index}. {project.name}")
+
+    selection = input("\nSelect project (Enter=newest, Q=quit): ").strip()
+
+    if selection.lower() == "q":
+        return
+
+    if not selection:
+        project = projects[-1]
+
+    elif selection.isdigit():
+        index = int(selection)
+
+        if not 1 <= index <= len(projects):
+            print("\nInvalid project number.")
+            return
+
+        project = projects[index - 1]
+
+    else:
+        matches = [p for p in projects if p.name == selection]
+
+        if not matches:
+            print("\nProject not found.")
+            return
+
+        project = matches[0]
+
+    try:
+        readiness = build_publish_readiness(project)
+
+    except (OSError, ValueError, TypeError, KeyError) as e:
+        print(f"\nFailed to check publish readiness: {e}")
+        return
+
+    print("\n=================================")
+    print("PUBLISH READINESS")
+    print("=================================")
+
+    print(f"Project        : {readiness['project']}")
+
+    print()
+
+    print(f"Render         : {readiness['render']}")
+
+    print(f"Pipeline QC    : {readiness['pipeline_qc']}")
+
+    print(f"Final Movie    : {readiness['final_movie']}")
+
+    print(f"Final QC       : {readiness['final_qc']}")
+
+    print(f"Human Review   : {readiness['human_review']}")
+
+    print(f"Approval Valid : {readiness['approval_valid']}")
+
+    print("Video Integrity:", readiness["video_integrity"])
+
+    print("QC Freshness:", readiness["qc_freshness"])
+
+    print("\n=================================")
+
+    print(f"FINAL STATUS   : {readiness['final_status']}")
+
+    print("=================================")
+
+    print(f"Platform       : {readiness.get('platform') or 'N/A'}")
+
+    print(f"Published At   : {readiness.get('published_at') or 'N/A'}")
+
+    print(f"Published URL  : {readiness.get('publication_reference') or 'N/A'}")
+
+    next_action = readiness.get("next_action")
+
+    if next_action:
+        print("\nNEXT ACTION:")
+        print(next_action)
+
+    else:
+        print("\nNo further action required.")
+
+    print("\n=================================")
+
+
+def show_publish_history():
+
+    projects = load_projects()
+
+    if not projects:
+        print("\nNo projects found.")
+        return
+
+    print("\n=================================")
+    print("AVAILABLE PROJECTS")
+    print("=================================")
+
+    for index, project in enumerate(projects, start=1):
+        print(f"{index}. {project.name}")
+
+    selection = input("\nSelect project (Enter=newest, Q=quit): ").strip()
+
+    if selection.lower() == "q":
+        return
+
+    if not selection:
+        project = max(projects, key=lambda p: p.stat().st_mtime)
+
+    elif selection.isdigit():
+        index = int(selection)
+
+        if not 1 <= index <= len(projects):
+            print("\nInvalid project number.")
+            return
+
+        project = projects[index - 1]
+
+    else:
+        project = next((p for p in projects if p.name == selection), None)
+
+        if project is None:
+            print("\nProject not found.")
+            return
+
+    # ======================================
+    # PUBLISH HISTORY
+    # ======================================
+
+    output_dir = project / "output"
+
+    history_file = output_dir / "publish_history.json"
+
+    print("\n=================================")
+    print("PUBLISH HISTORY")
+    print("=================================")
+
+    print(f"Project: {project.name}")
+
+    if not history_file.is_file():
+        print("\nNo publication history found.")
+        print("Status: NOT_PUBLISHED")
+
+        return
+
+    try:
+        with open(history_file, "r", encoding="utf-8") as f:
+            history = json.load(f)
+
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"\nCannot read publish history: {e}")
+        return
+
+    if not isinstance(history, list):
+        print("\nInvalid publish history format.")
+        return
+
+    if not history:
+        print("\nPublication history is empty.")
+        return
+
+    # ======================================
+    # CURRENT VIDEO SHA256
+    # ======================================
+
+    video_file = output_dir / "movie_complete.mp4"
+
+    current_hash = None
+
+    if video_file.is_file():
+        try:
+            sha256 = hashlib.sha256()
+
+            with open(video_file, "rb") as f:
+                for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                    sha256.update(chunk)
+
+            current_hash = sha256.hexdigest()
+
+        except OSError as e:
+            print(f"\nVideo hash error: {e}")
+
+    # ======================================
+    # DISPLAY HISTORY
+    # ======================================
+
+    valid_records = [
+        record
+        for record in history
+        if isinstance(record, dict)
+        and record.get("project") == project.name
+        and record.get("event") == "PUBLISH_RECORDED"
+    ]
+
+    if not valid_records:
+        print("\nNo valid publication records.")
+        return
+
+    valid_records.sort(key=lambda record: record.get("recorded_at", ""), reverse=True)
+
+    print(f"\nTotal Records: {len(valid_records)}")
+
+    for index, record in enumerate(valid_records, start=1):
+        recorded_hash = record.get("video_sha256")
+
+        if not current_hash:
+            version_status = "UNKNOWN"
+
+        elif recorded_hash == current_hash:
+            version_status = "CURRENT_VERSION"
+
+        else:
+            version_status = "OLDER_VERSION"
+
+        print("\n---------------------------------")
+
+        print(f"Record       : {index}")
+
+        print(f"Platform     : {record.get('platform') or 'N/A'}")
+
+        print(f"Recorded At  : {record.get('recorded_at') or 'N/A'}")
+
+        print(f"Recorded By  : {record.get('recorded_by') or 'N/A'}")
+
+        print(f"URL / ID     : {record.get('publication_reference') or 'N/A'}")
+
+        print(f"Video Version: {version_status}")
+
+        print(f"SHA256       : {recorded_hash or 'N/A'}")
+
+    print("\n=================================")
+    print("END OF PUBLISH HISTORY")
+    print("=================================")
 
 
 # ==========================================
@@ -1156,6 +1923,34 @@ def main():
 
             continue
 
+        if choice == "16":
+            show_final_movie_approval()
+
+            input("\nPress ENTER...")
+
+            continue
+
+        if choice == "17":
+            show_publish_readiness()
+
+            input("\nPress ENTER...")
+
+            continue
+
+        if choice == "18":
+            show_publish_history()
+
+            input("\nPress ENTER...")
+
+            continue
+
+        if choice == "19":
+            show_publish_overview()
+
+            input("\nPress ENTER...")
+
+            continue
+
         if choice not in [
             "1",
             "2",
@@ -1172,6 +1967,10 @@ def main():
             "13",
             "14",
             "15",
+            "16",
+            "17",
+            "18",
+            "19",
         ]:
             continue
 

@@ -8,8 +8,12 @@ load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 try:
+    # response = client.models.generate_content(
+    #     model="gemini-3.8-flash", contents="hello"
+    # )
+
     response = client.models.generate_content(
-        model="gemini-omni-flash-preview", contents="hello"
+        model="models/gemini-omni-flash-preview", contents="hello"
     )
 
     print("✅ QUOTA OK")

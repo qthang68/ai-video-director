@@ -1,7 +1,176 @@
 import json
+import math
 import subprocess
 from datetime import datetime
 from pathlib import Path
+
+# ==========================================
+# DURATION SYNC CONFIG
+# ==========================================
+
+DURATION_TOLERANCE_SECONDS = 1.0
+
+SUBTITLE_SYNC_TOLERANCE_SECONDS = 0.1
+
+# ==========================================
+# DURATION SYNC VALIDATION
+# ==========================================
+
+
+def validate_duration_sync(project_dir, jobs):
+
+    output_dir = project_dir / "output"
+
+    reports = sorted(
+        output_dir.glob("subtitle_report_*.json"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+
+    if not reports:
+        return {
+            "status": "PENDING",
+            "reason": "Subtitle report not found",
+            "fix": "Run subtitles.py",
+        }
+
+    try:
+        with open(reports[0], "r", encoding="utf-8") as f:
+            report = json.load(f)
+
+    except (OSError, json.JSONDecodeError) as e:
+        return {"status": "NOT_SYNCED", "reason": str(e), "fix": "Run subtitles.py"}
+
+    if report.get("project") != project_dir.name:
+        return {
+            "status": "NOT_SYNCED",
+            "reason": "Subtitle report project mismatch",
+            "fix": "Run subtitles.py",
+        }
+
+    if report.get("ready_for_final_merge") is not True:
+        return {
+            "status": "PENDING",
+            "reason": "Subtitle timings are not fully actual",
+            "fix": "Render remaining scenes and run subtitles.py",
+        }
+
+    timings = report.get("scene_timings", [])
+
+    if not isinstance(timings, list):
+        return {
+            "status": "NOT_SYNCED",
+            "reason": "Invalid scene_timings",
+            "fix": "Run subtitles.py",
+        }
+
+    if len(timings) != len(jobs):
+        return {
+            "status": "NOT_SYNCED",
+            "reason": "Scene count mismatch",
+            "fix": "Run subtitles.py",
+        }
+
+    timing_map = {}
+
+    for timing in timings:
+        if not isinstance(timing, dict):
+            return {
+                "status": "NOT_SYNCED",
+                "reason": "Invalid timing entry",
+                "fix": "Run subtitles.py",
+            }
+
+        number = timing.get("scene_number")
+
+        if number in timing_map:
+            return {
+                "status": "NOT_SYNCED",
+                "reason": "Duplicate subtitle scene number",
+                "fix": "Run subtitles.py",
+            }
+
+        timing_map[number] = timing
+
+    total_actual = 0.0
+
+    for job in jobs:
+        number = job.get("scene_number")
+
+        actual = job.get("actual_duration_seconds")
+
+        if actual is None:
+            media_info = job.get("media_info", {})
+
+            if isinstance(media_info, dict):
+                actual = media_info.get("duration_seconds")
+
+        if (
+            not isinstance(actual, (int, float))
+            or isinstance(actual, bool)
+            or not math.isfinite(actual)
+            or actual <= 0
+        ):
+            return {
+                "status": "PENDING",
+                "reason": f"Scene {number}: actual duration unavailable",
+                "fix": "Verify video and update job duration",
+            }
+
+        timing = timing_map.get(number)
+
+        if timing is None:
+            return {
+                "status": "NOT_SYNCED",
+                "reason": f"Scene {number}: subtitle timing missing",
+                "fix": "Run subtitles.py",
+            }
+
+        subtitle_duration = timing.get("duration_seconds")
+
+        if (
+            not isinstance(subtitle_duration, (int, float))
+            or isinstance(subtitle_duration, bool)
+            or not math.isfinite(subtitle_duration)
+        ):
+            return {
+                "status": "NOT_SYNCED",
+                "reason": f"Scene {number}: invalid subtitle duration",
+                "fix": "Run subtitles.py",
+            }
+
+        difference = abs(actual - subtitle_duration)
+
+        if difference > SUBTITLE_SYNC_TOLERANCE_SECONDS:
+            return {
+                "status": "NOT_SYNCED",
+                "reason": (f"Scene {number}: duration mismatch {difference:.3f}s"),
+                "fix": "Run subtitles.py",
+            }
+
+        total_actual += actual
+
+    subtitle_total = report.get("duration_seconds")
+
+    if (
+        not isinstance(subtitle_total, (int, float))
+        or isinstance(subtitle_total, bool)
+        or not math.isfinite(subtitle_total)
+        or abs(total_actual - subtitle_total) > SUBTITLE_SYNC_TOLERANCE_SECONDS
+    ):
+        return {
+            "status": "NOT_SYNCED",
+            "reason": "Total subtitle duration mismatch",
+            "fix": "Run subtitles.py",
+        }
+
+    return {
+        "status": "SYNCED",
+        "reason": "All scene durations match subtitles",
+        "fix": None,
+        "total_duration_seconds": round(total_actual, 3),
+    }
+
 
 # ==========================================
 # PROJECT SELECTION
@@ -158,6 +327,8 @@ if jobs_file.exists():
 
         valid_statuses = ["pending", "rendering", "completed", "failed"]
 
+        duration_mismatch_count = 0
+
         for job in jobs:
             job_id = job.get("job_id", "unknown")
 
@@ -240,6 +411,8 @@ if jobs_file.exists():
 
             output_video = job.get("output_video")
 
+            video_path = None
+
             if output_video:
                 video_path = Path(output_video)
 
@@ -253,6 +426,46 @@ if jobs_file.exists():
                     add_warning(
                         f"Video exists but status is {status} -> {job_id}",
                         "Check render_manifest.py and render_videos_v3.py",
+                    )
+
+            # ------------------------------
+            # DURATION VALIDATION
+            # ------------------------------
+
+            planned_duration = job.get("duration_seconds")
+
+            actual_duration = job.get("actual_duration_seconds")
+
+            duration_difference = job.get("duration_difference_seconds")
+
+            if status == "completed":
+                if (
+                    actual_duration is None
+                    and isinstance(output_video, str)
+                    and output_video
+                    and video_path is not None
+                    and video_path.exists()
+                ):
+                    media_info = job.get("media_info", {})
+
+                    if isinstance(media_info, dict):
+                        actual_duration = media_info.get("duration_seconds")
+
+                if (
+                    isinstance(planned_duration, (int, float))
+                    and not isinstance(planned_duration, bool)
+                    and isinstance(actual_duration, (int, float))
+                    and not isinstance(actual_duration, bool)
+                ):
+                    duration_difference = round(actual_duration - planned_duration, 3)
+
+                    if abs(duration_difference) > DURATION_TOLERANCE_SECONDS:
+                        duration_mismatch_count += 1
+
+                else:
+                    add_warning(
+                        f"{job_id}: Duration information unavailable",
+                        "Check video with ffprobe and update actual_duration_seconds",
                     )
 
     except Exception as e:
@@ -291,6 +504,36 @@ if scene_count != jobs_count:
         f"Scene count ({scene_count}) does not match jobs count ({jobs_count})",
         "Run generate_video_jobs.py",
     )
+
+# ==========================================
+# DURATION SUMMARY
+# ==========================================
+
+duration_warning_count = sum(
+    1 for warning in warnings if "Duration mismatch" in warning
+)
+
+# ==========================================
+# CHECK DURATION SYNC
+# ==========================================
+
+duration_sync = {
+    "status": "PENDING",
+    "reason": "Jobs unavailable",
+    "fix": "Run generate_video_jobs.py",
+}
+
+if jobs_file.exists() and isinstance(globals().get("jobs"), list):
+    duration_sync = validate_duration_sync(project_dir, jobs)
+
+if duration_sync["status"] == "NOT_SYNCED":
+    add_warning(f"Duration sync: {duration_sync['reason']}", duration_sync["fix"])
+
+elif duration_sync["status"] == "PENDING":
+    add_warning(
+        f"Duration sync pending: {duration_sync['reason']}", duration_sync["fix"]
+    )
+
 
 # ==========================================
 # HEALTH
@@ -338,6 +581,16 @@ report = {
     "rendering_jobs": rendering_jobs,
     "failed_jobs": failed_jobs,
     "health": health,
+    "duration_warning_count": duration_warning_count,
+    "duration_sync_status": duration_sync["status"],
+    "duration_sync_reason": duration_sync["reason"],
+    "duration_mismatch_count": duration_mismatch_count,
+    "ready_for_final_merge": (
+        len(errors) == 0
+        and duration_sync["status"] == "SYNCED"
+        and completed_jobs == jobs_count
+        and jobs_count > 0
+    ),
     "ready_for_render": (
         len(errors) == 0
         and failed_jobs == 0
@@ -383,6 +636,12 @@ print(f"Failed       : {failed_jobs}")
 
 print(f"Health       : {health}")
 
+print(f"Duration Warnings : {duration_warning_count}")
+print(f"Duration Sync : {duration_sync['status']}")
+
+print(f"Duration Mismatch : {duration_mismatch_count}")
+
+print(f"Sync Reason : {duration_sync['reason']}")
 print(f"Errors       : {len(errors)}")
 
 print(f"Warnings     : {len(warnings)}")

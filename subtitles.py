@@ -1,241 +1,191 @@
-# phiên bản subtitles.py v1.1 hoàn chỉnh với:
-# ✅ Chọn project 3 cách
-# ✅ Kiểm tra video_jobs.json
-# ✅ Kiểm tra scene.json
-# ✅ Bắt lỗi JSON
-# ✅ Kiểm tra narration rỗng
-# ✅ Không tạo movie.srt nếu có lỗi
-# ✅ Tạo subtitle_report_<timestamp>.json
-# ✅ Summary cuối chương trình
+"""Build movie.srt from video_jobs.json, preferring real media duration."""
+# Nguyên tắc mới
+# Ưu tiên actual_duration_seconds trong video_jobs.json.
+# Nếu chưa có, sử dụng media_info.duration_seconds.
+# Nếu chưa render video thật, sử dụng duration_seconds theo kế hoạch.
+# Sắp xếp scene theo scene_number.
+# Không tạo movie.srt nếu thiếu narration hoặc thời lượng không hợp lệ.
+# Ghi báo cáo cho biết scene nào dùng thời lượng thực tế, scene nào dùng thời lượng kế hoạch.
+# Lưu ý: Nếu project còn video mock, thời gian phụ đề chỉ là dự kiến. Cần tạo lại phụ đề sau khi render video thật.
 
 import json
+import math
+import os
 from datetime import datetime
 from pathlib import Path
 
-# ==========================================
-# TIME FORMATTER
-# ==========================================
+ROOT = Path(__file__).resolve().parent
+PROJECTS = ROOT / "projects"
 
 
-def seconds_to_srt_time(seconds):
-
-    hours = int(seconds // 3600)
-
-    minutes = int((seconds % 3600) // 60)
-
-    secs = int(seconds % 60)
-
-    milliseconds = int((seconds - int(seconds)) * 1000)
-
-    return f"{hours:02d}:{minutes:02d}:{secs:02d},{milliseconds:03d}"
+def srt_time(seconds):
+    milliseconds = round(seconds * 1000)
+    hours, remainder = divmod(milliseconds, 3600000)
+    minutes, remainder = divmod(remainder, 60000)
+    secs, ms = divmod(remainder, 1000)
+    return f"{hours:02d}:{minutes:02d}:{secs:02d},{ms:03d}"
 
 
-# ==========================================
-# PROJECT SELECTION
-# ==========================================
+def duration_value(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value) if math.isfinite(value) and value > 0 else None
 
-projects_dir = Path("projects")
 
-if not projects_dir.exists():
-    raise Exception("Projects folder not found.")
-
-project_folders = sorted(
-    [p for p in projects_dir.iterdir() if p.is_dir()],
-    key=lambda p: p.stat().st_mtime,
-    reverse=True,
-)
-
-if not project_folders:
-    raise Exception("No projects found.")
-
-print("\n=================================")
-print("AVAILABLE PROJECTS")
-print("=================================\n")
-
-for idx, project in enumerate(project_folders, start=1):
-    print(f"{idx}. {project.name}")
-
-print("\nSelection Options:")
-print("Enter = newest project")
-print("Number = select by number")
-print("Project name = exact match")
-
-selection = input("\nSelect project: ").strip()
-
-# ==========================================
-# RESOLVE PROJECT
-# ==========================================
-
-if selection == "":
-    project_dir = project_folders[0]
-
-elif selection.isdigit():
-    index = int(selection)
-
-    if index < 1 or index > len(project_folders):
-        raise Exception("Invalid project number.")
-
-    project_dir = project_folders[index - 1]
-
-else:
-    matches = [p for p in project_folders if p.name == selection]
-
-    if not matches:
-        raise Exception(f"Project not found: {selection}")
-
-    project_dir = matches[0]
-
-print(f"\nUsing project:\n{project_dir.name}")
-
-# ==========================================
-# LOAD JOBS
-# ==========================================
-
-job_file = project_dir / "jobs" / "video_jobs.json"
-
-if not job_file.exists():
-    raise Exception("video_jobs.json not found.")
-
-with open(job_file, "r", encoding="utf-8") as f:
-    jobs = json.load(f)
-
-# ==========================================
-# OUTPUT
-# ==========================================
-
-output_dir = project_dir / "output"
-
-output_dir.mkdir(exist_ok=True)
-
-subtitle_file = output_dir / "movie.srt"
-
-validation_errors = []
-
-# ==========================================
-# BUILD SUBTITLES
-# ==========================================
-
-current_time = 0
-
-subtitle_index = 1
-
-lines = []
-
-jobs = sorted(jobs, key=lambda x: x["scene_number"])
-
-for job in jobs:
-    scene_file = Path(job["scene_json"])
-
-    # --------------------------------------
-    # FILE VALIDATION
-    # --------------------------------------
-
-    if not scene_file.exists():
-        validation_errors.append(f"Missing scene.json -> {scene_file}")
-
-        continue
-
-    # --------------------------------------
-    # JSON VALIDATION
-    # --------------------------------------
-
-    try:
-        with open(scene_file, "r", encoding="utf-8") as f:
-            scene_data = json.load(f)
-
-    except Exception as e:
-        validation_errors.append(f"JSON error -> {scene_file}: {e!s}")
-
-        continue
-
-    # --------------------------------------
-    # NARRATION VALIDATION
-    # --------------------------------------
-
-    narration = scene_data.get("narration", "").strip()
-
-    if not narration:
-        validation_errors.append(f"Empty narration -> {scene_file}")
-
-        continue
-
-    duration = scene_data.get("duration_seconds", 10)
-
-    start_time = current_time
-
-    end_time = current_time + duration
-
-    lines.append(str(subtitle_index))
-
-    lines.append(
-        f"{seconds_to_srt_time(start_time)} --> {seconds_to_srt_time(end_time)}"
+def choose_project():
+    PROJECTS.mkdir(parents=True, exist_ok=True)
+    projects = sorted(
+        (p for p in PROJECTS.iterdir() if p.is_dir()),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
     )
+    if not projects:
+        raise ValueError("No projects found")
+    print("\nAVAILABLE PROJECTS")
+    for index, project in enumerate(projects, 1):
+        print(f"{index}. {project.name}")
+    choice = input("Select project (Enter=newest): ").strip()
+    if not choice:
+        return projects[0]
+    if choice.isdigit() and 1 <= int(choice) <= len(projects):
+        return projects[int(choice) - 1]
+    for project in projects:
+        if project.name == choice:
+            return project
+    raise ValueError("Invalid project selection")
 
-    lines.append(narration)
 
-    lines.append("")
+def resolve_path(raw, project):
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError("Missing path")
+    path = Path(raw)
+    if path.is_absolute():
+        return path
+    candidates = [ROOT / path, project / path]
+    return next((p for p in candidates if p.exists()), candidates[0])
 
-    subtitle_index += 1
 
-    current_time = end_time
+def main():
+    project = choose_project()
+    jobs_file = project / "jobs" / "video_jobs.json"
+    if not jobs_file.is_file():
+        raise FileNotFoundError(jobs_file)
+    jobs = json.loads(jobs_file.read_text(encoding="utf-8"))
+    if not isinstance(jobs, list) or not jobs:
+        raise ValueError("video_jobs.json must contain a nonempty list")
 
-# ==========================================
-# VALIDATION CHECK
-# ==========================================
+    errors = []
+    entries = []
+    timing_details = []
+    used_numbers = set()
+    for job in jobs:
+        if not isinstance(job, dict):
+            errors.append("Invalid job entry")
+            continue
+        number = job.get("scene_number")
+        if type(number) is not int or number <= 0 or number in used_numbers:
+            errors.append(f"Invalid or duplicate scene_number: {number}")
+            continue
+        used_numbers.add(number)
+        try:
+            narration_path = resolve_path(job.get("narration_file"), project)
+            narration = narration_path.read_text(encoding="utf-8").strip()
+            if not narration:
+                raise ValueError("Narration is empty")
+        except (OSError, ValueError) as exc:
+            errors.append(f"Scene {number}: narration error: {exc}")
+            continue
 
-if validation_errors:
-    print("\n=================================")
-    print("SUBTITLE GENERATION ABORTED")
-    print("=================================")
+        actual = duration_value(job.get("actual_duration_seconds"))
+        if actual is None and isinstance(job.get("media_info"), dict):
+            actual = duration_value(job["media_info"].get("duration_seconds"))
+        planned = duration_value(job.get("duration_seconds"))
+        duration = actual if actual is not None else planned
+        if duration is None:
+            errors.append(f"Scene {number}: no valid duration")
+            continue
+        source = "actual" if actual is not None else "planned"
+        entries.append((number, narration, duration, source))
 
-    for error in validation_errors:
-        print(f"⚠️ {error}")
+    if not errors:
+        numbers = sorted(used_numbers)
+        missing = sorted(set(range(1, numbers[-1] + 1)) - used_numbers)
+        if missing:
+            errors.append(f"Missing scene numbers: {missing}")
 
-    raise SystemExit(1)
+    if errors:
+        print("\nSUBTITLE GENERATION ABORTED")
+        for error in errors:
+            print("ERROR:", error)
+        return 1
 
-# ==========================================
-# SAVE SUBTITLE
-# ==========================================
+    entries.sort(key=lambda row: row[0])
+    current_ms = 0
+    blocks = []
+    for index, (number, narration, duration, source) in enumerate(entries, 1):
+        start_ms = current_ms
+        current_ms += round(duration * 1000)
+        blocks.append(
+            f"{index}\n{srt_time(start_ms / 1000)} --> {srt_time(current_ms / 1000)}\n{narration}"
+        )
+        timing_details.append(
+            {
+                "scene_number": number,
+                "duration_seconds": duration,
+                "duration_source": source,
+                "start_seconds": start_ms / 1000,
+                "end_seconds": current_ms / 1000,
+            }
+        )
 
-with open(subtitle_file, "w", encoding="utf-8") as f:
-    f.write("\n".join(lines))
+    output_dir = project / "output"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    srt_file = output_dir / "movie.srt"
+    temp_file = output_dir / "movie.srt.tmp"
+    temp_file.write_text("\n\n".join(blocks) + "\n", encoding="utf-8-sig")
+    os.replace(temp_file, srt_file)
+    ready_for_final_merge = (
+        len(errors) == 0
+        and len(entries) > 0
+        and all(item["duration_source"] == "actual" for item in timing_details)
+    )
+    report = {
+        "project": project.name,
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "subtitle_entries": len(entries),
+        "duration_seconds": current_ms / 1000,
+        "actual_duration_scenes": sum(
+            item["duration_source"] == "actual" for item in timing_details
+        ),
+        "planned_duration_scenes": sum(
+            item["duration_source"] == "planned" for item in timing_details
+        ),
+        "ready": True,
+        "ready_for_final_merge": ready_for_final_merge,
+        "error_count": 0,
+        "scene_timings": timing_details,
+    }
+    report_file = output_dir / (
+        "subtitle_report_" + datetime.now().strftime("%Y%m%d_%H%M%S") + ".json"
+    )
+    report_file.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    print("\nSUBTITLES CREATED")
+    print("Project:", project.name)
+    print("Entries:", len(entries))
+    print("Actual timings:", report["actual_duration_scenes"])
+    print("Planned timings:", report["planned_duration_scenes"])
+    print("Duration:", report["duration_seconds"], "seconds")
+    print("Subtitle:", srt_file)
+    print("Ready For Final Merge:", ready_for_final_merge)
+    print("Report:", report_file)
+    return 0
 
-# ==========================================
-# SAVE REPORT
-# ==========================================
 
-report_timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-
-report_file = output_dir / f"subtitle_report_{report_timestamp}.json"
-
-report = {
-    "project": project_dir.name,
-    "subtitle_entries": subtitle_index - 1,
-    "duration_seconds": current_time,
-    "error_count": 0,
-    "ready": True,
-    "generated_at": report_timestamp,
-}
-
-with open(report_file, "w", encoding="utf-8") as f:
-    json.dump(report, f, ensure_ascii=False, indent=2)
-
-# ==========================================
-# SUMMARY
-# ==========================================
-
-print("\n=================================")
-print("SUBTITLES CREATED")
-print("=================================")
-
-print(f"Project : {project_dir.name}")
-
-print(f"Entries : {subtitle_index - 1}")
-
-print(f"Duration: {current_time:.0f}s")
-
-print(f"Output  : {subtitle_file}")
-
-print(f"Report  : {report_file}")
-
-print("\n✅ Subtitle file is ready.")
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print("ERROR:", exc)
+        raise SystemExit(1) from exc
