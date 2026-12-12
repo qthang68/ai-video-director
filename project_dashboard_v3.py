@@ -1248,6 +1248,7 @@ def menu():
     print("17. PUBLISH READINESS")
     print("18. PUBLISH HISTORY")
     print("19. PUBLISH OVERVIEW")
+    print("20. PROJECT CONTROL CENTER SUMMARY")
     print("Q. QUIT")
 
 
@@ -1843,6 +1844,329 @@ def show_publish_history():
     print("=================================")
 
 
+def build_control_center_summary(project):
+
+    # ======================================
+    # PROJECT STATUS
+    # ======================================
+
+    project_status = build_project_status(
+        project
+    )
+
+    # ======================================
+    # PUBLISH READINESS
+    # ======================================
+
+    publish_status = build_publish_readiness(
+        project
+    )
+
+    # ======================================
+    # BUILD SUMMARY
+    # ======================================
+
+    summary = {
+
+        "project": project.name,
+
+        "scenes": project_status.get(
+            "scenes", 0
+        ),
+
+        "total": project_status.get(
+            "total", 0
+        ),
+
+        "completed": project_status.get(
+            "completed", 0
+        ),
+
+        "pending": project_status.get(
+            "pending", 0
+        ),
+
+        "rendering": project_status.get(
+            "rendering", 0
+        ),
+
+        "failed": project_status.get(
+            "failed", 0
+        ),
+
+        "completion_rate": project_status.get(
+            "completion_rate", 0
+        ),
+
+        "render_engine": project_status.get(
+            "render_engine"
+        ),
+
+        "pipeline_health": project_status.get(
+            "health"
+        ),
+
+        "error_count": project_status.get(
+            "error_count", 0
+        ),
+
+        "warning_count": project_status.get(
+            "warning_count", 0
+        ),
+
+        "top_fix": project_status.get(
+            "top_fix"
+        ),
+
+        "final_movie": publish_status.get(
+            "final_movie", "MISSING"
+        ),
+
+        "final_qc": publish_status.get(
+            "final_qc", "UNKNOWN"
+        ),
+
+        "human_review": publish_status.get(
+            "human_review", "PENDING"
+        ),
+
+        "approval_valid": publish_status.get(
+            "approval_valid", False
+        ),
+
+        "publish_status": publish_status.get(
+            "final_status", "NOT_READY"
+        ),
+
+        "next_action": publish_status.get(
+            "next_action"
+        ),
+
+        "video_integrity": publish_status.get(
+            "video_integrity", "UNKNOWN"
+        ),
+
+        "qc_freshness": publish_status.get(
+            "qc_freshness", "UNKNOWN"
+        ),
+
+        "platform": publish_status.get(
+            "platform"
+        ),
+
+        "published_at": publish_status.get(
+            "published_at"
+        )
+    }
+
+    return summary
+
+def show_control_center_summary():
+
+    projects = load_projects()
+
+    if not projects:
+        print("\nNo projects found.")
+        return
+
+    print("\n=========================================")
+    print("AVAILABLE PROJECTS")
+    print("=========================================")
+
+    for index, project in enumerate(projects, start=1):
+        print(f"{index}. {project.name}")
+
+    selection = input(
+        "\nSelect project (Enter=newest, Q=quit): "
+    ).strip()
+
+    if selection.lower() == "q":
+        return
+
+    if not selection:
+
+        project = max(
+            projects,
+            key=lambda p: p.stat().st_mtime
+        )
+
+    elif selection.isdigit():
+
+        index = int(selection)
+
+        if not 1 <= index <= len(projects):
+            print("\nInvalid project number.")
+            return
+
+        project = projects[index - 1]
+
+    else:
+
+        project = next(
+            (
+                p for p in projects
+                if p.name == selection
+            ),
+            None
+        )
+
+        if project is None:
+            print("\nProject not found.")
+            return
+
+    try:
+
+        summary = build_control_center_summary(
+            project
+        )
+
+    except Exception as e:
+
+        print(
+            f"\nControl Center Error: {e}"
+        )
+
+        return
+
+    print("\n=========================================")
+    print("PROJECT CONTROL CENTER")
+    print("=========================================")
+
+    print(f"Project: {summary['project']}")
+
+    # ======================================
+    # RENDER STATUS
+    # ======================================
+
+    print("\n-----------------------------------------")
+    print("RENDER STATUS")
+    print("-----------------------------------------")
+
+    print(f"Total Scenes       : {summary['total']}")
+    print(f"Completed          : {summary['completed']}")
+    print(f"Pending            : {summary['pending']}")
+    print(f"Rendering          : {summary['rendering']}")
+    print(f"Failed             : {summary['failed']}")
+
+    print(
+        f"Completion         : "
+        f"{summary['completion_rate']}%"
+    )
+
+    print(
+        f"Render Engine      : "
+        f"{summary['render_engine'] or 'UNKNOWN'}"
+    )
+
+    # ======================================
+    # PIPELINE QUALITY
+    # ======================================
+
+    print("\n-----------------------------------------")
+    print("PIPELINE QUALITY")
+    print("-----------------------------------------")
+
+    print(
+        f"Health             : "
+        f"{summary['pipeline_health'] or 'UNKNOWN'}"
+    )
+
+    print(
+        f"Errors             : "
+        f"{summary['error_count']}"
+    )
+
+    print(
+        f"Warnings           : "
+        f"{summary['warning_count']}"
+    )
+
+    if summary["top_fix"]:
+
+        print(
+            f"Suggested Fix      : "
+            f"{summary['top_fix']}"
+        )
+
+    # ======================================
+    # FINAL MOVIE
+    # ======================================
+
+    print("\n-----------------------------------------")
+    print("FINAL MOVIE")
+    print("-----------------------------------------")
+
+    print(
+        f"Final Video        : "
+        f"{summary['final_movie']}"
+    )
+
+    print(
+        f"Technical QC       : "
+        f"{summary['final_qc']}"
+    )
+
+    print(
+        f"Human Review       : "
+        f"{summary['human_review']}"
+    )
+
+    print(
+        f"Approval Valid     : "
+        f"{summary['approval_valid']}"
+    )
+
+    print(
+        f"Video Integrity    : "
+        f"{summary['video_integrity']}"
+    )
+
+    print(
+        f"QC Freshness       : "
+        f"{summary['qc_freshness']}"
+    )
+
+    # ======================================
+    # PUBLISH STATUS
+    # ======================================
+
+    print("\n-----------------------------------------")
+    print("PUBLISH STATUS")
+    print("-----------------------------------------")
+
+    print(
+        f"Status             : "
+        f"{summary['publish_status']}"
+    )
+
+    if summary["platform"]:
+
+        print(
+            f"Platform           : "
+            f"{summary['platform']}"
+        )
+
+    if summary["published_at"]:
+
+        print(
+            f"Published At       : "
+            f"{summary['published_at']}"
+        )
+
+    print("\n-----------------------------------------")
+    print("NEXT RECOMMENDED ACTION")
+    print("-----------------------------------------")
+
+    print(
+        summary["next_action"]
+        or "No action available."
+    )
+
+    print("\n=========================================")
+    print("END OF CONTROL CENTER SUMMARY")
+    print("=========================================")
+
+
 # ==========================================
 # MAIN
 # ==========================================
@@ -1951,6 +2275,13 @@ def main():
 
             continue
 
+        if choice == "20":
+            show_control_center_summary()
+
+            input("\nPress ENTER...")
+
+            continue
+
         if choice not in [
             "1",
             "2",
@@ -1971,6 +2302,7 @@ def main():
             "17",
             "18",
             "19",
+            "20",
         ]:
             continue
 
