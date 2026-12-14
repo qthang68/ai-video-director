@@ -4,6 +4,7 @@ Install: py -m pip install faster-whisper
 Requires ffmpeg and ffprobe on PATH. Run: py align_subtitles.py
 The script does not force-align narration.txt; it transcribes actual speech.
 """
+
 # Chức năng
 # Đọc output/final_video.mp4.
 # Trích xuất âm thanh bằng FFmpeg.
@@ -16,6 +17,14 @@ The script does not force-align narration.txt; it transcribes actual speech.
 # Cho phép chọn project và model Whisper.
 # Kiểm tra thời lượng phụ đề không vượt quá video.
 
+# ✅ 1. Giải pháp đã thực hiện
+# Thay vì để faster-whisper sử dụng PyAV để đọc file WAV, mình đã sửa script để:
+# FFmpeg trích xuất âm thanh PCM 16-bit, mono, 16 kHz.
+# Python đọc WAV bằng thư viện chuẩn wave.
+# NumPy chuyển âm thanh thành mảng float32.
+# Truyền trực tiếp mảng âm thanh vào Whisper.
+# Bỏ qua bước giải mã gây lỗi của PyAV.
+
 import json
 import math
 import os
@@ -24,11 +33,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import wave
 from datetime import datetime
 from pathlib import Path
-
-import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 PROJECTS_DIR = ROOT / "projects"
@@ -113,29 +119,6 @@ def choose_model():
         print("Unsupported model.")
 
 
-def load_wav_audio(wav_path):
-
-    with wave.open(str(wav_path), "rb") as wav:
-        sample_rate = wav.getframerate()
-        channels = wav.getnchannels()
-        sample_width = wav.getsampwidth()
-
-        if sample_rate != 16000:
-            raise ValueError("Expected 16000 Hz")
-
-        if channels != 1:
-            raise ValueError("Expected mono audio")
-
-        if sample_width != 2:
-            raise ValueError("Expected 16-bit PCM")
-
-        frames = wav.readframes(wav.getnframes())
-
-    audio = np.frombuffer(frames, dtype=np.int16)
-
-    return audio.astype(np.float32) / 32768.0
-
-
 def run():
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
         raise RuntimeError("FFmpeg and FFprobe must be on PATH")
@@ -201,10 +184,30 @@ def run():
         print("Loading Whisper model:", model_name)
         print("First use may download model weights. CPU mode selected.")
         model = WhisperModel(model_name, device="cpu", compute_type="int8")
-        audio_data = load_wav_audio(wav)
+        # Pass a decoded NumPy waveform to bypass incompatible PyAV metadata_errors.
+        import wave
 
+        import numpy as np
+
+        with wave.open(str(wav), "rb") as reader:
+            if (
+                reader.getnchannels(),
+                reader.getsampwidth(),
+                reader.getframerate(),
+            ) != (1, 2, 16000):
+                raise RuntimeError(
+                    "Unexpected WAV format; expected mono 16-bit PCM at 16 kHz"
+                )
+            audio = (
+                np.frombuffer(
+                    reader.readframes(reader.getnframes()), dtype="<i2"
+                ).astype(np.float32)
+                / 32768.0
+            )
+        if audio.size == 0:
+            raise RuntimeError("Extracted WAV is empty")
         segments, info = model.transcribe(
-            audio_data,
+            audio,
             language=language,
             beam_size=5,
             vad_filter=True,

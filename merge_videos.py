@@ -1,13 +1,14 @@
 """Merge validated real scene videos using FFmpeg. Python 3.10+."""
-# Đọc video_jobs.json và ghép đúng thứ tự scene_number.
-# Kiểm tra tất cả job đã completed.
-# Kiểm tra MP4 thật bằng FFprobe, từ chối file mock.
-# Kiểm tra ready_for_final_merge trong báo cáo subtitle mới nhất.
-# Chuẩn hóa video về H.264, AAC, 1280 × 720 để hạn chế lỗi khi ghép.
-# Giữ âm thanh gốc của từng scene.
-# Không tạo final_video.mp4 nếu validation thất bại.
-# Không ghi đè video cuối đã tồn tại nếu chưa được phép.
-# Tạo merge_report_<timestamp>.json.
+# Quy trình backend
+# merge_videos.py sẽ:
+# Kiểm tra lại Merge Preflight v2.
+# Đọc đúng 10 phiên bản video đã chọn.
+# Chuẩn hóa video về 1280 × 720, 30 FPS.
+# Chuẩn hóa âm thanh.
+# Ghép các scene theo thứ tự.
+# Kiểm tra kết quả bằng FFprobe.
+# Xuất video hoàn chỉnh.
+# Không phát sinh request Gemini API.
 
 import json
 import math
@@ -166,6 +167,14 @@ def validate(project):
             path = resolve_path(job.get("output_video"), project)
             if (project / "scenes").resolve() not in path.parents:
                 raise ValueError("Video path outside project scenes directory")
+            # Movie-only approved replacement; never alter the Gemini source or job manifest.
+            from video_version_manager import selected
+
+            filename = selected(project, label)
+            candidate = (project / "scenes" / label / filename).resolve()
+            if candidate.parent != (project / "scenes" / label).resolve():
+                raise ValueError("Unsafe selected video path")
+            path = candidate
             info = probe(path)
             actual = job.get("actual_duration_seconds")
             if (
@@ -220,6 +229,14 @@ def main():
     project = select_project()
     if project is None:
         return 0
+    from merge_preflight_v2 import check
+
+    readiness = check(project)
+    if not readiness["ready"]:
+        print("MERGE PREFLIGHT V2 BLOCKED")
+        for error in readiness["errors"]:
+            print("ERROR:", error)
+        return 1
     videos, subtitle_path, subtitle_report, errors = validate(project)
     if errors:
         print("\nMERGE ABORTED")
