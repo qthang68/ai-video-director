@@ -1,16 +1,25 @@
-# secrets
-.env
-*.env
-
-# python
-.venv/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.venv/
 
-# outputs
-output/
-*.mp4
-*.mp3
+# Secrets
+.env
+.env.*
+!.env.example
 
-# docs
-docs/
+# Runtime state
+.selected_page.json
+.selected_project.json
+safe_submit_mock_state.json
+
+# Generated projects
+/projects/
+
+# Release artifacts
+/releases/
+
+# Temporary files
+*.tmp
+*.log
