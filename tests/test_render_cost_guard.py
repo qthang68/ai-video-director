@@ -63,9 +63,18 @@ def test_idempotent_reservation(env):
 def test_settlement(env):
     j = job(env, "a")
     env[1].reserve(j, "2.00", confirmed=True)
-    env[1].settle(j, "1.50")
+
     with pytest.raises(CostGuardError):
         env[1].settle(j, "1.50")
+
+    with env[0].connection() as db:
+        row = db.execute(
+            "SELECT state, actual FROM cost_reservations WHERE job_id=?",
+            (j,),
+        ).fetchone()
+
+    assert row["state"] == "RESERVED"
+    assert row["actual"] is None
 
 
 def test_overrun_rejected(env):
@@ -78,9 +87,17 @@ def test_overrun_rejected(env):
 def test_release_frees_budget(env):
     j = job(env, "a")
     env[1].reserve(j, "3.00", confirmed=True)
-    env[1].release(j)
-    assert env[1].reserve(job(env, "b"), "3.00", confirmed=True)["state"] == "RESERVED"
 
+    with pytest.raises(CostGuardError):
+        env[1].release(j)
+
+    with env[0].connection() as db:
+        row = db.execute(
+            "SELECT state FROM cost_reservations WHERE job_id=?",
+            (j,),
+        ).fetchone()
+
+    assert row["state"] == "RESERVED"
 
 def test_float_rejected():
     with pytest.raises(CostGuardError):

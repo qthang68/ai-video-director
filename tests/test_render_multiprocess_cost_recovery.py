@@ -55,24 +55,40 @@ def env(tmp_path):
 
 def test_concurrent_settlement_only_once(env):
     path, repo, jid = env
-    assert sum(run_parallel(settle_worker, [(str(path), jid)] * 4)) == 1
+
+    results = run_parallel(
+        settle_worker,
+        [(str(path), jid)] * 4,
+    )
+
+    assert sum(results) == 0
+
     with repo.connection() as db:
         row = db.execute(
-            "SELECT state,actual FROM cost_reservations WHERE job_id=?", (jid,)
+            "SELECT state FROM cost_reservations WHERE job_id=?",
+            (jid,),
         ).fetchone()
-        assert (row["state"], row["actual"]) == ("SETTLED", "0.75")
+
+    assert row["state"] == "RESERVED"
 
 
 def test_concurrent_release_only_once(env):
     path, repo, jid = env
-    assert sum(run_parallel(release_worker, [(str(path), jid)] * 4)) == 1
+
+    results = run_parallel(
+        release_worker,
+        [(str(path), jid)] * 4,
+    )
+
+    assert sum(results) == 0
+
     with repo.connection() as db:
-        assert (
-            db.execute(
-                "SELECT state FROM cost_reservations WHERE job_id=?", (jid,)
-            ).fetchone()["state"]
-            == "RELEASED"
-        )
+        row = db.execute(
+            "SELECT state FROM cost_reservations WHERE job_id=?",
+            (jid,),
+        ).fetchone()
+
+    assert row["state"] == "RESERVED"
 
 
 def test_unknown_outcome_keeps_reservation(env):

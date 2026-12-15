@@ -123,32 +123,13 @@ class RenderCostGuard:
             )
 
     def settle(self, job_id, actual_cost):
-        actual = money(actual_cost)
-        with self.repo.connection() as db:
-            db.execute("BEGIN IMMEDIATE")
-            row = db.execute(
-                "SELECT * FROM cost_reservations WHERE job_id=?", (job_id,)
-            ).fetchone()
-            if not row or row["state"] != "RESERVED":
-                raise CostGuardError("No active reservation")
-            if actual > money(row["reserved"]):
-                raise CostGuardError(
-                    "Actual exceeds reservation; manual reconciliation required"
-                )
-            db.execute(
-                "UPDATE cost_reservations SET actual=?,state='SETTLED' WHERE job_id=?",
-                (str(actual), job_id),
-            )
+        """Fail closed: direct settlement is forbidden without verified billing."""
+        raise CostGuardError(
+            "Direct settlement forbidden: verified billing authorization required"
+        )
 
     def release(self, job_id):
-        with self.repo.connection() as db:
-            db.execute("BEGIN IMMEDIATE")
-            row = db.execute(
-                "SELECT state FROM cost_reservations WHERE job_id=?", (job_id,)
-            ).fetchone()
-            if not row or row["state"] != "RESERVED":
-                raise CostGuardError("No active reservation")
-            db.execute(
-                "UPDATE cost_reservations SET state='RELEASED' WHERE job_id=?",
-                (job_id,),
-            )
+        """Fail closed: direct release is forbidden without verified outcome."""
+        raise CostGuardError(
+            "Direct release forbidden: verified provider outcome required"
+        )
