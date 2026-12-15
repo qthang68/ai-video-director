@@ -87,6 +87,8 @@ from project_information_v2 import show_project_information_v2
 from qc_summary_dashboard import show_qc_summary
 from smart_project_selector import smart_project_selector
 from streamlit_batch_ui import show_batch_render
+from streamlit_planning_studio import show_planning_studio
+from streamlit_project_schema import show_project_schema_manager
 from streamlit_render_integration import render_one_scene_panel
 from streamlit_video_versions import show_video_versions
 from test_project_generator import create_test_project
@@ -379,6 +381,16 @@ def show_project_overview(project, data):
         with column:
             if st.button(label, use_container_width=True):
                 navigate(page)
+
+    # ======================================
+    # PROJECT SCHEMA V3 MANAGER
+    # ======================================
+
+    with st.expander("Project Schema V3", expanded=False):
+        show_project_schema_manager(
+            project,
+            allow_writes=False,
+        )
 
 
 def show_scenes(project, data):
@@ -1349,7 +1361,24 @@ def main():
         if st.button("Refresh data", use_container_width=True):
             st.rerun()
     data = next(s for p, s in states if p == project)
+
     show_active_project_header(project, page)
+
+    # ======================================
+    # V3.0-B6: PLANNING STUDIO
+    # ======================================
+
+    if page == "Dashboard":
+        with st.expander("Planning Studio V3", expanded=False):
+            show_planning_studio(
+                project,
+                allow_writes=False,
+            )
+
+    # ======================================
+    # EXISTING PAGE ROUTING
+    # ======================================
+
     if page == "Dashboard":
         metric_row(
             [

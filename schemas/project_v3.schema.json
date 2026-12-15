@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ai-video-director.local/project_v3.schema.json",
+  "title": "AI Video Director Project V3",
+  "description": "Additive V3 project metadata. Legacy project.json, render_manifest.json and QC files remain authoritative for their existing fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "metadata", "production", "story", "scenes", "render", "quality", "movie", "lifecycle"],
+  "properties": {
+    "schema_version": {"const": "3.0.0"},
+    "project_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"},
+    "metadata": {
+      "type": "object", "additionalProperties": false,
+      "required": ["title", "topic", "description", "language", "created_at"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1, "maxLength": 300},
+        "topic": {"type": "string", "minLength": 1, "maxLength": 300},
+        "description": {"type": "string", "maxLength": 10000},
+        "language": {"type": "string", "minLength": 2, "maxLength": 35},
+        "created_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "production": {
+      "type": "object", "additionalProperties": false,
+      "required": ["target_duration_seconds", "resolution", "fps", "aspect_ratio", "scene_target_seconds"],
+      "properties": {
+        "target_duration_seconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 86400},
+        "resolution": {"type": "string", "pattern": "^[1-9][0-9]{1,4}x[1-9][0-9]{1,4}$"},
+        "fps": {"type": "number", "exclusiveMinimum": 0, "maximum": 240},
+        "aspect_ratio": {"type": "string", "pattern": "^[1-9][0-9]*:[1-9][0-9]*$"},
+        "scene_target_seconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 3600}
+      }
+    },
+    "story": {
+      "type": "object", "additionalProperties": false,
+      "required": ["outline_file", "chapters_file"],
+      "properties": {
+        "outline_file": {"$ref": "#/$defs/relativePath"},
+        "chapters_file": {"$ref": "#/$defs/relativePath"}
+      }
+    },
+    "scenes": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source", "ordering", "scene_index_file"],
+      "properties": {
+        "source": {"$ref": "#/$defs/relativePath"},
+        "ordering": {"const": "explicit"},
+        "scene_index_file": {"$ref": "#/$defs/relativePath"}
+      }
+    },
+    "render": {
+      "type": "object", "additionalProperties": false,
+      "required": ["engine", "manifest_file", "max_concurrent_jobs", "retry_limit"],
+      "properties": {
+        "engine": {"type": "string", "minLength": 1, "maxLength": 100},
+        "manifest_file": {"$ref": "#/$defs/relativePath"},
+        "max_concurrent_jobs": {"type": "integer", "minimum": 1, "maximum": 128},
+        "retry_limit": {"type": "integer", "minimum": 0, "maximum": 100}
+      }
+    },
+    "quality": {
+      "type": "object", "additionalProperties": false,
+      "required": ["approval_required", "allow_unapproved_merge"],
+      "properties": {
+        "approval_required": {"const": true},
+        "allow_unapproved_merge": {"const": false}
+      }
+    },
+    "movie": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manifest_file", "output_file"],
+      "properties": {
+        "manifest_file": {"$ref": "#/$defs/relativePath"},
+        "output_file": {"$ref": "#/$defs/relativePath"}
+      }
+    },
+    "lifecycle": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "archived"],
+      "properties": {
+        "status": {"enum": ["DRAFT", "ACTIVE", "PAUSED", "COMPLETED", "ARCHIVED"]},
+        "archived": {"type": "boolean"}
+      }
+    }
+  },
+  "$defs": {
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "allOf": [
+        {"not": {"pattern": "^(?:/|\\\\|[A-Za-z]:)"}},
+        {"not": {"pattern": "(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)"}},
+        {"not": {"pattern": "[\\\\]"}},
+        {"not": {"pattern": "[\\u0000-\\u001F]"}}
+      ]
+    }
+  }
+}

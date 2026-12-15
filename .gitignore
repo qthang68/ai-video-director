@@ -23,3 +23,15 @@ safe_submit_mock_state.json
 # Temporary files
 *.tmp
 *.log
+
+# Local regression reports
+phase*_baseline.txt
+phase*_regression_baseline.txt
+
+# Local backups
+*.py.bak
+
+# SQLite runtime data
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
