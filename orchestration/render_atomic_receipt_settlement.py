@@ -8,6 +8,7 @@ Production billing remains fail-closed.
 
 from __future__ import annotations
 
+import os
 from datetime import UTC, datetime
 
 from orchestration.render_billing_replay_guard import (
@@ -20,6 +21,30 @@ from orchestration.render_job_repository import (
 from orchestration.render_worker_lease import (
     WorkerLeaseManager,
 )
+
+
+def _crash_injection(point):
+    """
+    Test-only crash injection.
+
+    Disabled unless explicitly enabled
+    by the pytest subprocess environment.
+    """
+
+    enabled = os.environ.get("AIVIDEO_TEST_CRASH_ENABLED")
+
+    target = os.environ.get("AIVIDEO_TEST_CRASH_POINT")
+
+    if enabled != "1":
+        return
+
+    if target != point:
+        return
+
+    if os.environ.get("AIVIDEO_TEST_PROVIDER") != "mock":
+        return
+
+    os._exit(91)
 
 
 class AtomicReceiptSettlement:
@@ -167,6 +192,8 @@ class AtomicReceiptSettlement:
             if cursor.rowcount != 1:
                 raise JobRepositoryError("Settlement state changed")
 
+            _crash_injection("AFTER_RESERVATION_UPDATE")
+
             BillingReplayGuard.consume_in_transaction(
                 db,
                 receipt_id=receipt_id,
@@ -174,6 +201,8 @@ class AtomicReceiptSettlement:
                 job_id=job_id,
                 attempt_id=attempt_id,
             )
+
+            _crash_injection("AFTER_RECEIPT_CONSUMPTION")
 
             db.execute(
                 """
@@ -190,9 +219,16 @@ class AtomicReceiptSettlement:
                 ),
             )
 
-            return {
-                "settled": True,
-                "receipt_consumed": True,
-                "mode": "mock-only",
-                "amount": str(amount),
-            }
+            _crash_injection("AFTER_AUDIT_INSERT")
+
+        # Leaving the context manager commits
+        # the transaction successfully.
+
+        _crash_injection("AFTER_COMMIT")
+
+        return {
+            "settled": True,
+            "receipt_consumed": True,
+            "mode": "mock-only",
+            "amount": str(amount),
+        }
