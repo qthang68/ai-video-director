@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sqlite3
 from datetime import UTC, datetime
 
@@ -25,6 +26,25 @@ from orchestration.render_cost_guard import money
 from orchestration.render_job_repository import (
     JobRepositoryError,
 )
+
+
+def _billing_crash_injection(point):
+    """
+    Test-only crash injection.
+
+    Must never be enabled in production.
+    """
+
+    if os.environ.get("AIVIDEO_BILLING_CRASH_ENABLED") != "1":
+        return
+
+    if os.environ.get("AIVIDEO_BILLING_CRASH_PROVIDER") != "mock":
+        return
+
+    if os.environ.get("AIVIDEO_BILLING_CRASH_POINT") != point:
+        return
+
+    os._exit(92)
 
 
 class MultiProcessBilling:
@@ -210,6 +230,8 @@ class MultiProcessBilling:
 
                 evidence_id = cursor.lastrowid
 
+                _billing_crash_injection("AFTER_EVIDENCE_INSERT")
+
                 db.execute(
                     """
                     INSERT INTO billing_receipt_identity_v3 (
@@ -240,15 +262,20 @@ class MultiProcessBilling:
                     ),
                 )
 
+                _billing_crash_injection("AFTER_IDENTITY_INSERT")
+
             except sqlite3.IntegrityError as exc:
                 raise JobRepositoryError("Duplicate billing identity") from exc
 
-            return {
-                "receipt_id": receipt_id,
-                "evidence_id": evidence_id,
-                "idempotent": False,
-                "trusted": False,
-            }
+        # The repository context manager commits here.
+
+        _billing_crash_injection("AFTER_COMMIT")
+        return {
+            "receipt_id": receipt_id,
+            "evidence_id": evidence_id,
+            "idempotent": False,
+            "trusted": False,
+        }
 
     def history(self, job_id):
 
