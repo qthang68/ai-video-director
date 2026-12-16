@@ -17,6 +17,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import sqlite3
+import sys
+import traceback
 from datetime import UTC, datetime
 
 from orchestration.render_job_repository import (
@@ -24,6 +28,33 @@ from orchestration.render_job_repository import (
 )
 
 GENESIS_HASH = "0" * 64
+
+
+def log_ledger_sqlite_error(exc, operation):
+    """Log SQLite extended error information."""
+
+    print(
+        {
+            "component": "ImmutableBillingLedger",
+            "operation": operation,
+            "pid": os.getpid(),
+            "error": str(exc),
+            "sqlite_errorcode": getattr(
+                exc,
+                "sqlite_errorcode",
+                None,
+            ),
+            "sqlite_errorname": getattr(
+                exc,
+                "sqlite_errorname",
+                None,
+            ),
+        },
+        file=sys.stderr,
+        flush=True,
+    )
+
+    traceback.print_exc(file=sys.stderr)
 
 
 def canonical_json(payload):
@@ -62,62 +93,68 @@ class ImmutableBillingLedger:
     def __init__(self, repo):
 
         self.repo = repo
+        try:
+            with repo.connection() as db:
+                db.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS
+                    billing_immutable_events (
 
-        with repo.connection() as db:
-            db.execute(
-                """
-                CREATE TABLE IF NOT EXISTS
-                billing_immutable_events (
+                        sequence INTEGER PRIMARY KEY,
 
-                    sequence INTEGER PRIMARY KEY,
+                        event_key TEXT NOT NULL UNIQUE,
 
-                    event_key TEXT NOT NULL UNIQUE,
+                        event_type TEXT NOT NULL,
 
-                    event_type TEXT NOT NULL,
+                        payload_json TEXT NOT NULL,
 
-                    payload_json TEXT NOT NULL,
+                        previous_hash TEXT NOT NULL,
 
-                    previous_hash TEXT NOT NULL,
+                        event_hash TEXT NOT NULL,
 
-                    event_hash TEXT NOT NULL,
-
-                    created_at TEXT NOT NULL
+                        created_at TEXT NOT NULL
+                    )
+                    """
                 )
-                """
+
+                # Prevent ordinary SQL updates and deletes.
+                db.execute(
+                    """
+                    CREATE TRIGGER IF NOT EXISTS
+                    billing_events_no_update
+
+                    BEFORE UPDATE ON billing_immutable_events
+
+                    BEGIN
+                        SELECT RAISE(
+                            ABORT,
+                            'Billing audit events are append-only'
+                        );
+                    END
+                    """
+                )
+
+                db.execute(
+                    """
+                    CREATE TRIGGER IF NOT EXISTS
+                    billing_events_no_delete
+
+                    BEFORE DELETE ON billing_immutable_events
+
+                    BEGIN
+                        SELECT RAISE(
+                            ABORT,
+                            'Billing audit events cannot be deleted'
+                        );
+                    END
+                    """
+                )
+        except sqlite3.Error as exc:
+            log_ledger_sqlite_error(
+                exc,
+                "ImmutableBillingLedger.__init__.SCHEMA_INIT",
             )
-
-            # Prevent ordinary SQL updates and deletes.
-            db.execute(
-                """
-                CREATE TRIGGER IF NOT EXISTS
-                billing_events_no_update
-
-                BEFORE UPDATE ON billing_immutable_events
-
-                BEGIN
-                    SELECT RAISE(
-                        ABORT,
-                        'Billing audit events are append-only'
-                    );
-                END
-                """
-            )
-
-            db.execute(
-                """
-                CREATE TRIGGER IF NOT EXISTS
-                billing_events_no_delete
-
-                BEFORE DELETE ON billing_immutable_events
-
-                BEGIN
-                    SELECT RAISE(
-                        ABORT,
-                        'Billing audit events cannot be deleted'
-                    );
-                END
-                """
-            )
+            raise
 
     def append(
         self,

@@ -284,7 +284,18 @@ def test_three_writers_continue_after_holder_crash(
 
     assert len(results) == 3
 
-    assert all(result["returncode"] == 0 for result in results)
+    failed = [
+        {
+            "worker": index,
+            "returncode": result["returncode"],
+            "stdout": result.get("stdout", ""),
+            "stderr": result.get("stderr", ""),
+        }
+        for index, result in enumerate(results)
+        if result["returncode"] != 0
+    ]
+
+    assert not failed, f"Checkpoint worker failures: {failed!r}"
 
 
 def test_uncommitted_holder_write_rolled_back(
@@ -413,10 +424,7 @@ def test_restart_recovery_fail_closed(
         env[1],
     ).inspect()
 
-    assert report["status"] in {
-        "CONSISTENT",
-        "CHECKPOINT_BEHIND_CHAIN",
-    }
+    assert inspect(env)["status"] == "CONSISTENT"
 
     if report["status"] == "CHECKPOINT_BEHIND_CHAIN":
         # Recovery requires independent reconciliation.
