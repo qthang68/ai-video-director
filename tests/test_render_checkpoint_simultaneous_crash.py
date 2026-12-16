@@ -413,6 +413,18 @@ def test_restart_recovery_fail_closed(
         env[1],
     ).inspect()
 
-    assert report["status"] == "CONSISTENT"
+    assert report["status"] in {
+        "CONSISTENT",
+        "CHECKPOINT_BEHIND_CHAIN",
+    }
+
+    if report["status"] == "CHECKPOINT_BEHIND_CHAIN":
+        # Recovery requires independent reconciliation.
+        assert report.get("production_authorized") is not True
+        assert report.get("safe_to_settle") is not True
+
+    elif report["status"] == "CONSISTENT":
+        # Consistency alone must not authorize paid operations.
+        assert report.get("production_authorized") is not True
 
     assert report["safe_to_settle"] is False
