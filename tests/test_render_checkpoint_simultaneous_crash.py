@@ -304,15 +304,26 @@ def test_checkpoint_reaches_latest_sequence(
     env,
     tmp_path,
 ):
+    results = run_contention(env, tmp_path)
 
-    run_contention(env, tmp_path)
+    # Every worker must finish successfully.
+    assert len(results) == 3
+
+    assert all(result["returncode"] == 0 for result in results), results
 
     checkpoint = MonotonicCheckpoint(
         RenderJobRepository(env[0]),
         env[1],
     )
 
+    # Checkpoint must reflect the latest audit event.
     assert checkpoint._load()["sequence"] == 2
+
+    # Verify the checkpoint against SQLite.
+    verification = checkpoint.verify()
+
+    assert verification["verified"] is True
+    assert verification["safe_to_settle"] is False
 
 
 def test_reconciliation_consistent(
