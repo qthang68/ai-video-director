@@ -33,7 +33,7 @@ def versions(project, scene):
 
 def selected(project, scene):
     path = Path(project) / "output" / "movie_scene_overrides.json"
-    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    data = json.loads(path.read_text(encoding="utf-8-sig")) if path.exists() else {}
     if not isinstance(data, dict):
         raise ValueError("Invalid overrides")
     name = data.get(scene, "video.mp4")

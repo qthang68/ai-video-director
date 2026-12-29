@@ -111,6 +111,9 @@ def project_information(project):
                     break
         if script:
             break
+
+    title = pick(metadata, "title", "project_title") or project.name
+
     topic = pick(metadata, "topic", "subject", "title", "project_title")
     if not topic:
         topic = project.name.rsplit("_", 2)[0].replace("_", " ").title()
@@ -129,6 +132,7 @@ def project_information(project):
     )
     return {
         "name": project.name,
+        "title": title,
         "topic": topic,
         "description": description or "No description found",
         "language": pick(metadata, "language", "target_language") or "Unknown",
@@ -146,6 +150,7 @@ def show_project_information_v2(project):
     info = project_information(project)
     with st.expander("Project Information", expanded=False):
         st.write("**Project:**", info["name"])
+        st.write("**Project Title:**", info["title"])
         st.write("**Topic:**", info["topic"])
         st.write("**Description:**", info["description"])
         st.caption(f"Language: {info['language']} | Style: {info['style']}")

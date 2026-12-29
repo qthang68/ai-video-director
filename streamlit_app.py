@@ -14,7 +14,7 @@ Read-only first release: no paid API calls or backend mutations.
 # Movie Studio.
 # Publish Center.
 # 2. Chức năng mới
-# Create Test Project cho phép:
+# Create Project cho phép:
 # Nhập tên project và chủ đề.
 # Nhập mô tả.
 # Chọn ngôn ngữ.
@@ -114,14 +114,26 @@ def load_selected_project():
 
 
 def save_selected_project():
-
     project = st.session_state.get("smart_project")
 
     if project is None:
         return
 
+    if isinstance(project, Path):
+        project_name = project.name
+    elif isinstance(project, str):
+        project_name = project
+    else:
+        st.error("Invalid project selection type.")
+        return
+
+    if not project_name:
+        st.error("Invalid project selection.")
+        return
+
     PROJECT_SELECTION_FILE.write_text(
-        json.dumps({"project": project.name}), encoding="utf-8"
+        json.dumps({"project": project_name}),
+        encoding="utf-8",
     )
 
 
@@ -132,9 +144,15 @@ st.set_page_config(page_title="AI Video Director", page_icon="🎬", layout="wid
 st.markdown(
     """
 <style>
-.block-container {max-width: 1380px; padding-top: 2rem; padding-bottom: 1.5rem;}
-[data-testid="stSidebar"] {background: #111827; min-width: 220px; max-width: 260px;}
-[data-testid="stSidebar"] > div:first-child {width: 240px; min-width: 220px;}
+.block-container {
+    max-width: 100%;
+    padding-top: 2rem;
+    padding-bottom: 1.5rem;
+}
+[data-testid="stSidebar"] {background: var(--st-secondary-background-color);}
+[data-testid="stSidebar"] .hero-title {
+    color: var(--text-color);
+}
 .hero-panel {border:1px solid rgba(148,163,184,.22); border-radius:18px;
  padding:14px 20px; background:linear-gradient(115deg,#14233a,#172b47 60%,#173b4b);
  margin-bottom:8px;}
@@ -160,6 +178,16 @@ st.markdown(
 [data-testid="stMetricLabel"] {font-size:.77rem;}
 [data-testid="stProgress"] {margin-top:-5px;}
 [data-testid="stHorizontalBlock"] {gap:.6rem;}
+[data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebarCollapseButton"] svg {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+[data-testid="stSidebarCollapseButton"] svg {
+    color: var(--text-color);
+}
 </style>
 """,
     unsafe_allow_html=True,
@@ -327,7 +355,7 @@ def show_project_overview(project, data):
     st.markdown(
         '<div class="hero-panel">'
         '<div class="hero-eyebrow">CURRENT PROJECT</div>'
-        f'<div class="hero-title">{escape(project.name)}</div>'
+        f'<div class="hero-title">{escape(get_project_title(project))}</div>'
         f'<div class="hero-sub">{render.get("scene_count", 0)} scenes &nbsp;|&nbsp; '
         f"{escape(str(render.get('render_engine') or 'Unknown engine'))} &nbsp;|&nbsp; "
         f"{render.get('completion_rate', 0)}% complete</div></div>",
@@ -484,6 +512,47 @@ def show_scenes(project, data):
 
     if goal:
         st.write("**Scene Goal:**", goal)
+
+        # RC1-FIX-08B: Edit Scene metadata
+        with st.expander("Edit Scene", expanded=False):
+            with st.form(f"edit_scene_{project.name}_{choice}"):
+                new_title = st.text_input(
+                    "Scene Title",
+                    value=str(scene_data.get("title", title)),
+                )
+
+                new_goal = st.text_area(
+                    "Scene Goal",
+                    value=str(scene_data.get("scene_goal", goal)),
+                )
+
+                save_scene = st.form_submit_button("Save Scene")
+
+            if save_scene:
+                if not new_title.strip():
+                    st.error("Scene Title is required.")
+                else:
+                    updated_scene = dict(scene_data)
+                    updated_scene["title"] = new_title.strip()
+                    updated_scene["scene_goal"] = new_goal.strip()
+
+                    try:
+                        tmp = scene_json_file.with_suffix(".tmp")
+                        tmp.write_text(
+                            json.dumps(
+                                updated_scene,
+                                ensure_ascii=False,
+                                indent=2,
+                            ),
+                            encoding="utf-8",
+                        )
+                        tmp.replace(scene_json_file)
+
+                        st.success("Scene information saved.")
+                        st.rerun()
+
+                    except OSError as exc:
+                        st.error(f"Cannot save scene metadata: {exc}")
 
     # ======================================
     # NARRATION
@@ -1131,47 +1200,90 @@ def show_quality(project, data):
 
 def show_movie(project, data):
     st.subheader("Movie Studio")
-    st.markdown("### Movie source selection | scene_005")
-    repaired = project / "scenes" / "scene_005" / "video_repaired.mp4"
-    override_file = project / "output" / "movie_scene_overrides.json"
-    try:
-        existing = (
-            json.loads(override_file.read_text(encoding="utf-8"))
-            if override_file.exists()
-            else {}
-        )
-    except (OSError, ValueError):
-        existing = {}
-    selected = st.checkbox(
-        "Use repaired video for scene_005 in final movie",
-        value=existing.get("scene_005") == "video_repaired.mp4",
-        key="movie_repaired_" + project.name,
-        disabled=not repaired.is_file(),
-    )
-    if repaired.is_file():
-        st.caption("Original Gemini video.mp4 remains unchanged.")
-    else:
-        st.warning("video_repaired.mp4 not found; original will be used.")
-    if st.button(
-        "Save movie source selection", key="save_movie_source_" + project.name
-    ):
-        try:
-            from merge_videos import probe as movie_probe
+    # RC1-FIX-06: Dynamic Movie Source Selection
+    scenes_dir = project / "scenes"
 
-            if selected:
-                movie_probe(repaired)
-            updated = dict(existing)
-            if selected:
-                updated["scene_005"] = "video_repaired.mp4"
-            else:
-                updated.pop("scene_005", None)
-            override_file.parent.mkdir(parents=True, exist_ok=True)
-            tmp = override_file.with_suffix(".tmp")
-            tmp.write_text(json.dumps(updated, indent=2), encoding="utf-8")
-            tmp.replace(override_file)
-            st.success("Movie source selection saved. No merge started.")
-        except Exception as exc:
-            st.error(f"Cannot save movie selection: {exc}")
+    scene_ids = sorted(
+        p.name for p in scenes_dir.glob("scene_[0-9][0-9][0-9]") if p.is_dir()
+    )
+
+    if not scene_ids:
+        st.info("No scenes available for movie source selection.")
+
+    else:
+        scene_id = st.selectbox(
+            "Select scene for movie source",
+            scene_ids,
+            key="movie_source_scene_" + project.name,
+        )
+
+        st.markdown(f"### Movie source selection | {scene_id}")
+
+        repaired = scenes_dir / scene_id / "video_repaired.mp4"
+
+        override_file = project / "output" / "movie_scene_overrides.json"
+
+        try:
+            existing = (
+                json.loads(override_file.read_text(encoding="utf-8-sig"))
+                if override_file.exists()
+                else {}
+            )
+
+            if not isinstance(existing, dict):
+                raise ValueError("Invalid movie overrides")
+
+        except (OSError, ValueError) as exc:
+            st.error(f"Cannot load movie source selection: {exc}")
+            existing = {}
+
+        selected = st.checkbox(
+            f"Use repaired video for {scene_id} in final movie",
+            value=existing.get(scene_id) == "video_repaired.mp4",
+            key=f"movie_repaired_{project.name}_{scene_id}",
+            disabled=not repaired.is_file(),
+        )
+
+        if repaired.is_file():
+            st.caption("Original Gemini video.mp4 remains unchanged.")
+        else:
+            st.warning("video_repaired.mp4 not found; original will be used.")
+
+        if st.button(
+            "Save movie source selection",
+            key="save_movie_source_" + project.name,
+        ):
+            try:
+                from merge_videos import probe as movie_probe
+
+                if selected:
+                    movie_probe(repaired)
+
+                updated = dict(existing)
+
+                if selected:
+                    updated[scene_id] = "video_repaired.mp4"
+                else:
+                    updated.pop(scene_id, None)
+
+                override_file.parent.mkdir(
+                    parents=True,
+                    exist_ok=True,
+                )
+
+                tmp = override_file.with_suffix(".tmp")
+
+                tmp.write_text(
+                    json.dumps(updated, indent=2),
+                    encoding="utf-8",
+                )
+
+                tmp.replace(override_file)
+
+                st.success("Movie source selection saved. No merge started.")
+
+            except Exception as exc:
+                st.error(f"Cannot save movie selection: {exc}")
 
     movie = data["movie"]
     if movie.is_file():
@@ -1240,20 +1352,46 @@ def select_project_from_card(selected):
 
 
 def show_create_test_project():
-    st.subheader("Create Test Project")
+    st.subheader("Create Project")
     st.info("Create one pending scene locally. No Gemini API call or mock MP4.")
     with st.form("create_test_project_form"):
-        name = st.text_input("Project directory name", "future_earth_2050")
-        topic = st.text_input("Topic", "Future Earth 2050")
+        name = st.text_input(
+            "Project directory name",
+            value="",
+            placeholder="e.g. my_video_project",
+        )
+
+        topic = st.text_input(
+            "Topic",
+            value="",
+            placeholder="Enter your video topic",
+        )
+
         description = st.text_area(
-            "Description", "A cinematic look at sustainable cities in 2050."
+            "Description",
+            value="",
+            placeholder="Describe your video project",
         )
         language = st.selectbox("Language", ["English", "Vietnamese"])
         prompt = st.text_area("Omni prompt (optional)")
         narration = st.text_area("Narration (optional)")
-        submitted = st.form_submit_button("Create Test Project")
+        submitted = st.form_submit_button("Create Project")
     if submitted:
         try:
+            if not name.strip():
+                raise ValueError("Project directory name is required.")
+
+            if not topic.strip():
+                raise ValueError("Topic is required.")
+
+            created = create_test_project(
+                name=name.strip(),
+                topic=topic.strip(),
+                description=description.strip(),
+                language=language,
+                prompt=prompt.strip() or None,
+                narration=narration.strip() or None,
+            )
             created = create_test_project(
                 name=name.strip(),
                 topic=topic.strip(),
@@ -1288,16 +1426,92 @@ def save_selected_page(page):
     temp.replace(PAGE_SELECTION_FILE)
 
 
+def get_project_title(project):
+    metadata_file = project / "project.json"
+
+    try:
+        metadata = json.loads(metadata_file.read_text(encoding="utf-8-sig"))
+        if isinstance(metadata, dict):
+            title = metadata.get("title")
+            if isinstance(title, str) and title.strip():
+                return title.strip()
+    except (OSError, ValueError):
+        pass
+
+    return project.name
+
+
 def show_active_project_header(project, page):
     from html import escape
 
     if page != "Dashboard":
         st.markdown(
             '<div class="hero-panel"><div class="hero-eyebrow">ACTIVE PROJECT</div>'
-            f'<div class="hero-title">{escape(project.name)}</div>'
+            f'<div class="hero-title">{escape(get_project_title(project))}</div>'
             f'<div class="hero-sub">{escape(page)}</div></div>',
             unsafe_allow_html=True,
         )
+
+
+def show_edit_project(project):
+    st.subheader("Edit Project")
+
+    metadata_file = project / "project.json"
+
+    if not metadata_file.is_file():
+        st.info("Project metadata is unavailable. Editing requires project.json.")
+        return
+
+    try:
+        metadata = json.loads(metadata_file.read_text(encoding="utf-8-sig"))
+        if not isinstance(metadata, dict):
+            raise ValueError("Invalid project metadata")
+    except (OSError, ValueError) as exc:
+        st.error(f"Cannot load project metadata: {exc}")
+        return
+
+    with st.form("edit_project_" + project.name):
+        title = st.text_input(
+            "Project Title",
+            value=str(metadata.get("title", "")),
+        )
+
+        topic = st.text_input(
+            "Topic",
+            value=str(metadata.get("topic", "")),
+        )
+
+        description = st.text_area(
+            "Description",
+            value=str(metadata.get("description", "")),
+        )
+
+        submitted = st.form_submit_button("Save Project")
+
+    if submitted:
+        if not title.strip() or not topic.strip():
+            st.error("Project Title and Topic are required.")
+            return
+
+        updated = dict(metadata)
+        updated["title"] = title.strip()
+        updated["topic"] = topic.strip()
+        updated["description"] = description.strip()
+
+        try:
+            tmp = metadata_file.with_suffix(".tmp")
+            tmp.write_text(
+                json.dumps(updated, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            tmp.replace(metadata_file)
+
+            st.success("Project information saved.")
+
+            st.rerun()
+
+        except OSError as exc:
+            st.error(f"Cannot save project metadata: {exc}")
 
 
 def main():
@@ -1305,7 +1519,7 @@ def main():
     st.caption("Create Long Video | Project Control Center")
     projects = projects_list()
     if not projects:
-        st.warning("No projects found yet. Create a test project below.")
+        st.warning("No projects found yet. Create a project below.")
         show_create_test_project()
         return
     states = [(p, state(p)) for p in projects]
@@ -1313,7 +1527,23 @@ def main():
     if created_notice:
         st.success(f"Created {created_notice} | scene_001 pending | Gemini calls: 0")
     with st.sidebar:
-        st.header("Navigation")
+        st.markdown(
+            """
+    <div style="
+        text-align:center;
+        margin-top:8px;
+        margin-bottom:22px;
+    ">
+        <span class="hero-title" style="
+            font-size:22px;
+            font-weight:800;
+        ">
+            Navigation
+        </span>
+    </div>
+    """,
+            unsafe_allow_html=True,
+        )
         groups = {
             "WORKSPACE": ["Dashboard", "Create Project", "Scene Manager"],
             "PRODUCTION": ["Render Manager", "Quality Center", "Movie Studio"],
@@ -1323,7 +1553,11 @@ def main():
         if st.session_state.get("page") not in pages:
             st.session_state["page"] = load_selected_page(pages)
         for group_name, group_pages in groups.items():
-            st.caption(group_name)
+            # st.caption(group_name)
+            st.markdown(
+                f'<span class="hero-title" style="font-size:16px;">{group_name}</span>',
+                unsafe_allow_html=True,
+            )
             for item in group_pages:
                 is_active = st.session_state["page"] == item
                 label = ("> " if is_active else "  ") + item
@@ -1341,8 +1575,10 @@ def main():
         st.divider()
 
         pending = st.session_state.pop("pending_project_from_card", None)
+
         if pending is not None and pending in projects:
             st.session_state["smart_project"] = pending
+            st.session_state["sync_project_from_card"] = True
             save_selected_project()
 
         if "smart_project" not in st.session_state:
@@ -1356,7 +1592,6 @@ def main():
         project = smart_project_selector(
             projects, key="smart_project", on_change=save_selected_project
         )
-        # show_project_information_v2(project)
 
         if st.button("Refresh data", use_container_width=True):
             st.rerun()
@@ -1398,6 +1633,8 @@ def main():
 
         show_project_information_v2(project)
 
+        show_edit_project(project)
+
         st.divider()
 
         st.subheader("All projects")
@@ -1435,7 +1672,11 @@ def main():
         show_quality(project, data)
         st.divider()
 
-        show_qc_summary(project, scene_count=10)
+        scene_count = len(
+            [p for p in (project / "scenes").glob("scene_*") if p.is_dir()]
+        )
+
+        show_qc_summary(project, scene_count=scene_count)
 
     elif page == "Movie Studio":
         show_movie(project, data)

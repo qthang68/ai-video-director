@@ -10,8 +10,6 @@ from pathlib import Path
 
 import streamlit as st
 
-from project_information_v2 import project_information
-
 
 def _status(project):
     out = project / "output"
@@ -42,26 +40,86 @@ def _status(project):
     return "NEW / UNKNOWN"
 
 
+def _project_title(project):
+    metadata_file = project / "project.json"
+
+    try:
+        data = json.loads(metadata_file.read_text(encoding="utf-8-sig"))
+
+        if isinstance(data, dict):
+            title = data.get("title")
+
+            if isinstance(title, str) and title.strip():
+                return " ".join(title.split())
+
+    except (OSError, ValueError):
+        pass
+
+    return project.name
+
+
 def smart_project_selector(projects, key="smart_project", on_change=None):
     """Return a Path from the provided project list without changing data."""
     if not projects:
         st.info("No projects available")
         return None
     projects = [Path(p) for p in projects]
+
     labels = {}
+
     for project in projects:
-        try:
-            info = project_information(project)
-            topic = info["topic"] or project.name
-        except (OSError, ValueError, TypeError):
-            topic = project.name
-        topic = " ".join(str(topic).split())
-        labels[project] = f"{topic[:35]} | {_status(project)} | {project.name[-15:]}"
-    return st.selectbox(
-        "Project",
-        projects,
-        format_func=lambda p: labels[p],
-        key=key,
-        on_change=on_change,
-        help="Topic, render progress and project identifier.",
+        title = _project_title(project)
+
+        labels[project] = f"{title[:35]} | {_status(project)} | {project.name[-15:]}"
+    st.markdown(
+        '<span class="hero-title" style="font-size:16px;">Select Project</span>',
+        unsafe_allow_html=True,
     )
+
+    # RC1-FIX-08E: Refresh widget identity when project labels change.
+    import hashlib
+
+    labels_signature = "|".join(f"{p.name}:{labels[p]}" for p in projects)
+
+    widget_version = hashlib.sha256(labels_signature.encode("utf-8")).hexdigest()[:12]
+
+    widget_key = f"{key}_{widget_version}"
+
+    # Canonical project selection.
+    current = st.session_state.get(key)
+
+    if isinstance(current, str):
+        current = next(
+            (p for p in projects if p.name == current),
+            None,
+        )
+
+    if current not in projects:
+        current = projects[0]
+
+    # Synchronize the widget with selections made from Project Gallery.
+    sync_from_card = st.session_state.pop("sync_project_from_card", False)
+
+    if sync_from_card or widget_key not in st.session_state:
+        st.session_state[widget_key] = current
+
+    selected = st.selectbox(
+        "Select Project",
+        projects,
+        index=projects.index(current),
+        format_func=lambda p: labels[p],
+        key=widget_key,
+        help="Topic, render progress and project identifier.",
+        label_visibility="collapsed",
+    )
+
+    # Persist only when the selected project actually changes.
+    if selected != current:
+        st.session_state[key] = selected
+
+        if on_change is not None:
+            on_change()
+    else:
+        st.session_state[key] = current
+
+    return selected
