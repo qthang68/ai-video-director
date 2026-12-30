@@ -108,6 +108,9 @@ def collect_qc(project, scene_count=10):
         narration = check("narration")
         visual = check("visual_quality")
         text = check("on_screen_text")
+        mp4_qc = check("mp4_validation")
+        audio_qc = check("audio_quality")
+
         overall = (
             active_qc.get("overall_qc", "NOT_REVIEWED") if media else "NOT_RENDERED"
         )
@@ -119,6 +122,8 @@ def collect_qc(project, scene_count=10):
             and narration in ("PASS", "PASS_USER_REVIEWED")
             and visual in ("PASS", "PASS_USER_REVIEWED")
             and text in ("PASS", "PASS_USER_REVIEWED")
+            and mp4_qc in ("PASS", "PASS_USER_REVIEWED")
+            and audio_qc in ("PASS", "PASS_USER_REVIEWED")
             and (filename == "video.mp4" or active_qc.get("approved_for_merge") is True)
         )
         rows.append(

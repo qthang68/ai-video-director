@@ -80,9 +80,10 @@ def show_scene_qc(project, scene_id):
         saved = st.form_submit_button("Save QC Checklist", type="primary")
     if saved:
         if overall == "PASS" and any(
-            v["status"] in ("FAIL", "NEEDS_REVIEW") for v in edits.values()
+            edits.get(name, {}).get("status") not in ("PASS", "PASS_USER_REVIEWED")
+            for name in DEFAULT_CHECKS
         ):
-            st.error("Cannot mark overall PASS while a check is FAIL or NEEDS_REVIEW.")
+            st.error("Cannot mark overall PASS until all required QC checks pass.")
             return
         result = dict(
             data,
